@@ -32,6 +32,7 @@ language; no fixed status-message template is required.
 | --- | --- |
 | Question or investigation | Gather evidence and answer. Create implementation artifacts only if requested. |
 | Small, explicit local edit | Inspect the affected area, preview the change, implement and run proportionate checks. No separate plan or design approval. |
+| Architecture design or spec-driven feature | Use Elephant-Goldfish Model (EGM): draft spec in docs/designs/ via egm-brainstorm/egm-draft and audit via zero-context egm-review before writing code. Transition to writing-plans for implementation. |
 | New behavior with material unresolved choices | Use brainstorming to resolve those choices. For substantial work, use verification-planning and writing-plans for one bounded plan. |
 | Approved plan or resumed work | Read the plan/spec and completed evidence; continue the first incomplete task with one executor. Use eligible execution skills without restarting design. |
 | Bug or failed check | Capture the exact failure, reproduce, compare a working case and test a hypothesis. Use systematic-debugging and meaningful RED/GREEN tests for testable production repairs. |
@@ -60,10 +61,35 @@ Use one eligible executor; supporting skills do not start competing workflows.
 Disclose missing capabilities and honest fallbacks. Label self-review as such;
 never claim an independent review that did not occur.
 
-Use SureForge Quality Discipline for complex, multi-step quality/coverage work or
-when requested, scaled to risk. READY/REPAIR/BLOCKED require supporting facts;
-independent review is required only by the agreed contract or applicable workflow.
-If required review is unavailable, report the gap before claiming acceptance.
+### Unified workflow lifecycle and skill de-confliction
+
+Organize multi-step work into clear, non-overlapping phases:
+
+1. **Upstream Architecture & Spec (EGM)**: For system architecture, new cross-cutting
+   features, or RFCs, use the Elephant-Goldfish Model. Draft specifications in
+   `docs/designs/` via `egm-brainstorm` / `egm-draft` without writing production code.
+   Audit specifications with zero-context `egm-review` (Goldfish) to eliminate blind
+   spots. Do not mix code implementation or micro-task checklists into EGM documents.
+2. **Task Planning (Superpowers)**: Once the upstream spec is approved by the user
+   (or for self-contained tasks using `brainstorming` to resolve choices), transition
+   to `writing-plans` (and `verification-planning`) to map the specification into
+   an ordered, executable task breakdown with concrete files, tests, and commands.
+3. **Execution & TDD (Superpowers)**: Execute tasks via `subagent-driven-development`
+   or `executing-plans`. Enforce `test-driven-development` (RED/GREEN/REFACTOR) for all
+   testable behavior. Use `systematic-debugging` upon test failures or unexpected bugs.
+4. **Quality Discipline & Completion (SureForge & Verification)**: Always run fresh
+   evidence checks via `verification-before-completion` before claiming success. For
+   complex, multi-step quality/coverage work or when requested, use SureForge Quality
+   Discipline scaled to risk (READY/REPAIR/BLOCKED require supporting facts; independent
+   review is required only by the agreed contract or applicable workflow). Use
+   `egm-drift-report` post-implementation to verify that the final code matches the
+   approved design document.
+
+**De-confliction rules**:
+- Never run competing ideation or planning workflows: choose EGM for architecture/RFCs,
+  or `brainstorming` + `writing-plans` for scoped implementation planning.
+- Separate review domains: `egm-review` audits pre-code markdown specifications;
+  code review (`requesting-code-review` / SureForge) audits post-code implementations.
 
 ## Explore code and protect context
 
