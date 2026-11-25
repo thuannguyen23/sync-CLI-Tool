@@ -511,14 +511,19 @@ test('rules sync distributes one canonical policy to all three agents twice', t 
 test('rules sync archives only the exact obsolete context-mode file and is idempotent', t => {
   const f = fixture(t, ['AGY']);
   const legacy = readFileSync(new URL('./fixtures/legacy-context-mode-GEMINI.md', import.meta.url));
-  const file = join(f.home, '.gemini/GEMINI.md');
-  f.write(file, legacy.toString());
+  const files = [
+    join(f.home, '.gemini/GEMINI.md'),
+    join(f.home, '.gemini/antigravity/GEMINI.md'),
+  ];
+  for (const file of files) f.write(file, legacy.toString());
   for (let round = 0; round < 2; round++) {
     const r = f.run('sync-rules.mjs');
     assert.equal(r.status, 0, r.stderr);
   }
-  assert.equal(existsSync(file), false);
-  assert.deepEqual(readFileSync(file + '.legacy-context-mode.bak'), legacy);
+  for (const file of files) {
+    assert.equal(existsSync(file), false);
+    assert.deepEqual(readFileSync(file + '.legacy-context-mode.bak'), legacy);
+  }
 });
 
 test('rules sync preserves modified context-mode instructions and skipped AGY files', t => {

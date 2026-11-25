@@ -19,19 +19,23 @@ const LEGACY_WORKFLOW_MD = join(ROOT, 'rules', 'WORKFLOW.md');
 // Modified files and files containing personal instructions are never removed.
 const LEGACY_CONTEXT_RULE_HASH = '7e18f3598fc47c27a6113dfd02a96c5035bcce54d2e28a3568cdb0796151b4d2';
 function migrateLegacyContextRule() {
-  const file = join(HOME, '.gemini', 'GEMINI.md');
-  if (!existsSync(file) || !lstatSync(file).isFile()) return;
-  const contents = readFileSync(file);
-  if (createHash('sha256').update(contents).digest('hex') !== LEGACY_CONTEXT_RULE_HASH) return;
-  const backup = file + '.legacy-context-mode.bak';
-  try { copyFileSync(file, backup, constants.COPYFILE_EXCL); }
-  catch (error) { if (error.code !== 'EEXIST') throw error; }
-  if (!readFileSync(backup).equals(contents)) {
-    throw new Error(`Refusing migration: backup differs from ${file}`);
+  for (const file of [
+    join(HOME, '.gemini', 'GEMINI.md'),
+    join(HOME, '.gemini', 'antigravity', 'GEMINI.md'),
+  ]) {
+    if (!existsSync(file) || !lstatSync(file).isFile()) continue;
+    const contents = readFileSync(file);
+    if (createHash('sha256').update(contents).digest('hex') !== LEGACY_CONTEXT_RULE_HASH) continue;
+    const backup = file + '.legacy-context-mode.bak';
+    try { copyFileSync(file, backup, constants.COPYFILE_EXCL); }
+    catch (error) { if (error.code !== 'EEXIST') throw error; }
+    if (!readFileSync(backup).equals(contents)) {
+      throw new Error(`Refusing migration: backup differs from ${file}`);
+    }
+    chmodSync(backup, 0o600);
+    unlinkSync(file);
+    console.log(`✅ Archived obsolete AGY context-mode rule (${file}); shared routing applies.`);
   }
-  chmodSync(backup, 0o600);
-  unlinkSync(file);
-  console.log('✅ Archived exact obsolete AGY context-mode rule; shared routing applies.');
 }
 
 function retireManagedWorkflow(directory) {

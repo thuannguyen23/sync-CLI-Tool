@@ -125,9 +125,13 @@ function inspectRules() {
       readFileSync(join(codexDir, 'AGENTS.override.md'), 'utf8').trim()) {
     report('UNVERIFIED', 'Codex instructions', 'AGENTS.override.md can replace the shared global policy');
   }
-  const legacy = join(home, '.gemini', 'GEMINI.md');
-  if (existsSync(legacy) && readFileSync(legacy, 'utf8').startsWith('# context-mode — MANDATORY routing rules')) {
-    report('UNVERIFIED', 'AGY instructions', 'Additional context-mode rule remains; check for conflicting routing');
+  for (const legacy of [
+    join(home, '.gemini', 'GEMINI.md'),
+    join(home, '.gemini', 'antigravity', 'GEMINI.md'),
+  ]) {
+    if (existsSync(legacy) && readFileSync(legacy, 'utf8').startsWith('# context-mode — MANDATORY routing rules')) {
+      report('UNVERIFIED', 'AGY instructions', `Additional context-mode rule remains (${legacy}); check for conflicting routing`);
+    }
   }
 }
 
