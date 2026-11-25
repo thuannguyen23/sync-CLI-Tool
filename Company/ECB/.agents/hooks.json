@@ -1,0 +1,65 @@
+{
+  "ecb-session-and-compaction-anchor": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "node ./hooks/session-and-compaction.mjs",
+        "timeout": 5
+      }
+    ],
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "node ./hooks/session-and-compaction.mjs",
+        "timeout": 5
+      }
+    ]
+  },
+  "ecb-layer-pre-edit-guide": {
+    "PreToolUse": [
+      {
+        "matcher": "edit_file|write_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node ./hooks/pre-edit-layer-reminder.mjs",
+            "timeout": 5
+          }
+        ]
+      },
+      {
+        "matcher": "run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node ./hooks/pre-command-gate.mjs",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  },
+  "ecb-post-edit-guard": {
+    "PostToolUse": [
+      {
+        "matcher": "edit_file|write_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node ./hooks/post-edit-check.mjs",
+            "timeout": 20
+          }
+        ]
+      }
+    ]
+  },
+  "ecb-stop-enforcement-gate": {
+    "Stop": [
+      {
+        "type": "command",
+        "command": "node ./hooks/stop-gate.mjs",
+        "timeout": 20
+      }
+    ]
+  }
+}
