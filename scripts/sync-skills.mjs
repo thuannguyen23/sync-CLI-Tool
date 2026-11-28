@@ -3,7 +3,7 @@
  * Link canonical skills into Codex, Antigravity and OpenCode host locations.
  * Preserve personal entries, unrelated links and active Codex system skills.
  */
-import { readdirSync, existsSync, mkdirSync, symlinkSync, readlinkSync, lstatSync } from 'node:fs';
+import { readdirSync, existsSync, mkdirSync, symlinkSync, readlinkSync, lstatSync, unlinkSync, realpathSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { homedir } from 'node:os';
 import { selectedAgentPaths } from './agent-paths.mjs';
@@ -13,6 +13,9 @@ const AGENTS_DIR = join(HOME, '.agents');
 const REPO_SKILLS_DIR = existsSync(join(AGENTS_DIR, 'skills'))
   ? join(AGENTS_DIR, 'skills')
   : resolve('skills');
+// Command skills rendered by mksglu/context-mode v2 (Codex/OpenCode only).
+// Antigravity uses antigravity-plugin-context-mode's bundled skill instead.
+const CONTEXT_MODE_V2_SKILLS = new Set(['ctx-doctor', 'ctx-stats', 'ctx-upgrade']);
 
 const GREEN = '\x1b[32m';
 const YELLOW = '\x1b[33m';
@@ -41,7 +44,7 @@ export function syncSkills() {
     .map(dirent => dirent.name);
 
   // Target directories that accept individual skill symlinks
-  const targetDirs = selectedAgentPaths().map(({ directory, name }) => ({ name, path: join(directory, 'skills') }));
+  const targetDirs = selectedAgentPaths().map(({ agent, directory, name }) => ({ agent, name, path: join(directory, 'skills') }));
 
   for (const target of targetDirs) {
     try {
@@ -59,6 +62,15 @@ export function syncSkills() {
 
       try {
         const stat = lstatSafe(dest);
+        if (target.agent === 'AGY' && CONTEXT_MODE_V2_SKILLS.has(skill)) {
+          if (stat?.isSymbolicLink()) {
+            const linked = readlinkSync(dest);
+            if (linked === src || (existsSync(dest) && realpathSync(dest) === realpathSync(src))) {
+              unlinkSync(dest);
+            }
+          }
+          continue;
+        }
         if (stat?.isSymbolicLink()) {
           const currentTarget = readlinkSync(dest);
           if (currentTarget === src) {

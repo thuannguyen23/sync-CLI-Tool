@@ -108,25 +108,27 @@ else
   fi
 fi
 
-# ─── context-mode (hook routing & context protection) ───────────────────
-section "context-mode"
-if has context-mode; then
-  ok "context-mode found: $(which context-mode)"
-else
-  warn "context-mode not found — installing globally via npm..."
-  if npm install -g context-mode; then
-    ok "context-mode installed: $(which context-mode)"
+# ─── context-mode (Codex/OpenCode v2 vs AGY native plugin) ────────────────
+if [ -z "${SKIP_CODEX:-}" ] || [ -z "${SKIP_OPENCODE:-}" ]; then
+  section "context-mode (Codex / OpenCode)"
+  if has context-mode; then
+    ok "context-mode found: $(which context-mode)"
   else
-    err "context-mode installation failed"
-    ERRORS=$((ERRORS+1))
+    warn "context-mode not found — installing globally via npm..."
+    if npm install -g context-mode; then
+      ok "context-mode installed: $(which context-mode)"
+    else
+      err "context-mode installation failed"
+      ERRORS=$((ERRORS+1))
+    fi
   fi
 fi
 
-# AGY uses a separately pinned legacy adapter; other agents keep global v2.
+# AGY uses antigravity-plugin-context-mode; Codex and OpenCode keep global context-mode v2.
 if [ -z "${SKIP_AGY:-}" ]; then
   section "context-mode for AGY"
   if ! node "$PREREQ_AGENTS_DIR/scripts/install-agy-context-mode.mjs"; then
-    err "AGY context-mode v1 installation failed; setup cannot configure AGY"
+    err "AGY antigravity-plugin-context-mode installation failed; setup cannot configure AGY"
     ERRORS=$((ERRORS+1))
   fi
 fi

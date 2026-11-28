@@ -152,13 +152,15 @@ function inspectSkills() {
     return;
   }
 
-  const targets = agentPaths(home, codexDir).map(({ name, directory }) => [name, join(directory, 'skills')]);
+  const contextModeV2Skills = new Set(['ctx-doctor', 'ctx-stats', 'ctx-upgrade']);
+  const targets = agentPaths(home, codexDir).map(({ agent, name, directory }) => [agent, name, join(directory, 'skills')]);
   const visited = new Set();
-  for (const [name, target] of targets) {
+  for (const [agent, name, target] of targets) {
     if (visited.has(target) || !existsSync(target)) continue;
     visited.add(target);
 
     for (const skill of skills) {
+      if (agent === 'AGY' && contextModeV2Skills.has(skill)) continue;
       const destination = join(target, skill);
       const subject = `Skill ${name}/${skill}`;
 
@@ -285,6 +287,15 @@ function inspectHooks() {
     }
   }
 
+  const agyPlugin = join(home, '.gemini/config/plugins/context-mode');
+  if (existsSync(join(agyPlugin, 'plugin.json'))) {
+    const plugin = readObject(join(agyPlugin, 'plugin.json'), 'Antigravity context-mode manifest');
+    const hooks = readObject(join(agyPlugin, 'hooks.json'), 'Antigravity context-mode hooks');
+    const mcp = readObject(join(agyPlugin, 'mcp_config.json'), 'Antigravity context-mode MCP');
+    if (plugin && hooks && mcp) {
+      report('UNVERIFIED', 'Antigravity context-mode', 'Plugin manifest, hooks and MCP checked statically; execution not tested');
+    }
+  }
   report('UNVERIFIED', 'Antigravity hooks', 'Plugin configuration and actual hook execution require a separate runtime check');
 }
 

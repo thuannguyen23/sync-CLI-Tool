@@ -28,6 +28,7 @@ import { homedir } from 'os'
 import { createHash } from 'node:crypto'
 
 import { backupFile, codexHome, openCodeConfigPath, readConfig } from './config-utils.mjs'
+import { validAgyPlugin } from './install-agy-context-mode.mjs'
 
 const HOME = homedir()
 
@@ -176,27 +177,7 @@ function allowAgyManagedSkillReads() {
   }
 }
 
-function normalizeAgyContextRule(pluginDst) {
-  const rulePath = join(pluginDst, 'rules', 'context-mode.md')
-  if (!existsSync(rulePath)) return
-
-  const rule = readFileSync(rulePath, 'utf8')
-  if (!rule.startsWith('---\n')) {
-    writeFileSync(
-      rulePath,
-      '---\nname: context-mode\ndescription: Context-mode routing for Antigravity CLI.\ntrigger: always_on\n---\n\n' + rule,
-      'utf8',
-    )
-  }
-
-  // Repair earlier managed copies that already have frontmatter but no trigger.
-  const currentRule = readFileSync(rulePath, 'utf8')
-  const frontmatter = currentRule.match(/^---\r?\n([\s\S]*?)\r?\n---/)
-  if (frontmatter && !/^trigger\s*:/m.test(frontmatter[1])) {
-    writeFileSync(rulePath, currentRule.replace(frontmatter[0],
-      `---\n${frontmatter[1]}\ntrigger: always_on\n---`), 'utf8')
-  }
-
+function cleanupLegacyAgyContextRule() {
   // Previous setup versions created this external symlink without frontmatter.
   // Remove only that symlink; never delete a user-authored regular rule file.
   const legacyRulePath = join(HOME, '.gemini', 'config', 'rules', 'context-mode.md')
@@ -206,21 +187,6 @@ function normalizeAgyContextRule(pluginDst) {
       info('AGY      legacy context-mode rule symlink removed')
     }
   } catch { /* no legacy rule */ }
-}
-
-function normalizeAgyContextHooks(pluginDst) {
-  const hookPath = join(pluginDst, 'hooks.json')
-  const config = readJSON(hookPath)
-  for (const definition of Object.values(config)) {
-    for (const event of ['SessionStart', 'PreInvocation', 'PostInvocation', 'Stop']) {
-      if (!Array.isArray(definition[event])) continue
-      definition[event] = definition[event].flatMap(entry => entry.hooks ?? [entry])
-    }
-  }
-  writeJSON(hookPath, config)
-  // This compatibility duplicate is ignored by AGY and fails strict validation.
-  const duplicate = join(pluginDst, 'hooks', 'hooks.json')
-  if (existsSync(duplicate)) unlinkSync(duplicate)
 }
 
 // ─── Hook merge helpers ─────────────────────────────────────────────────────
@@ -253,7 +219,7 @@ function ensureCodexHook(hooks, event, entry, identifier, replaceExisting = fals
 
 // ─── 2. AGY CLI (Antigravity) ───────────────────────────────────────────────
 
-function syncAgy(ctxPkgDir) {
+function syncAgy() {
   // ── 2a. RTK Plugin for AGY ──
   if (hasCmd('rtk')) {
     const rtkPluginSrc = join(dirname(new URL(import.meta.url).pathname), '..', 'plugins', 'antigravity', 'rtk')
@@ -277,41 +243,40 @@ function syncAgy(ctxPkgDir) {
     }
   }
 
-  if (!hasCmd('context-mode') || !ctxPkgDir) {
-    info('AGY      context-mode package not available — skipping')
+  const agyPrefix = join(HOME, '.local/share/sync-cli-tool/context-mode-agy')
+  const agyPluginPkg = join(agyPrefix, 'node_modules/antigravity-plugin-context-mode')
+  const agyDbPath = join(HOME, '.local/state/sync-cli-tool/context-mode-agy-data/context.db')
+  if (!validAgyPlugin(agyPrefix)) {
+    warn('AGY      antigravity-plugin-context-mode not installed — skipping (run: node scripts/install-agy-context-mode.mjs)')
     return
   }
 
-  // AGY's legacy adapter is pinned separately from the global v2 installation.
-  const agyRoot = join(HOME, '.local/share/sync-cli-tool/context-mode-agy/node_modules')
-  const agyPkg = join(agyRoot, 'context-mode')
-  const agyBin = join(agyRoot, '.bin/context-mode')
-  const agySrc = join(agyPkg, 'configs/antigravity-cli')
-  if (existsSync(agyBin) && existsSync(join(agySrc, 'plugin.json')) &&
-      readJSON(join(agyPkg, 'package.json')).version === '1.0.169') {
-    for (const base of ['config', 'antigravity-cli']) {
+  mkdirSync(dirname(agyDbPath), { recursive: true, mode: 0o700 })
+  const bases = ['config', 'antigravity-cli', 'antigravity-ide']
+  for (const base of bases) {
     const dst = join(HOME, '.gemini', base, 'plugins/context-mode')
-    // Preserve current content even when an older .bak already exists.
-    const previousHooks = existsSync(join(dst, 'hooks.json')) ? readJSON(join(dst, 'hooks.json')) : {};
-    for (const file of ['hooks.json', 'mcp_config.json', 'plugin.json', 'rules/context-mode.md']) {
-      const current = join(dst, file);
-      if (!existsSync(current)) continue;
-      backupFile(current);
-      const content = readFileSync(current);
+    const previousHooks = existsSync(join(dst, 'hooks.json')) ? readJSON(join(dst, 'hooks.json')) : {}
+    for (const file of ['hooks.json', 'mcp_config.json', 'plugin.json', 'rules/AGENTS.md', 'rules/context-mode.md']) {
+      const current = join(dst, file)
+      if (!existsSync(current)) continue
+      backupFile(current)
+      const content = readFileSync(current)
       if (!content.equals(readFileSync(current + '.bak'))) {
-        const digest = createHash('sha256').update(content).digest('hex').slice(0, 16);
+        const digest = createHash('sha256').update(content).digest('hex').slice(0, 16)
         try { copyFileSync(current, current + '.bak.' + digest, constants.COPYFILE_EXCL) }
         catch (error) { if (error.code !== 'EEXIST') throw error }
       }
     }
-    cpSync(agySrc, dst, { recursive: true, force: true })
-    normalizeAgyContextRule(dst)
-    normalizeAgyContextHooks(dst)
+    cpSync(agyPluginPkg, dst, { recursive: true, force: true })
+    for (const stale of ['rules/context-mode.md', 'hooks/hooks.json']) {
+      const stalePath = join(dst, stale)
+      if (existsSync(stalePath)) unlinkSync(stalePath)
+    }
+    cleanupLegacyAgyContextRule()
     const hookFile = join(dst, 'hooks.json')
     const hooks = readJSON(hookFile)
-    // Retain user-defined hook groups; replace only context-mode handlers.
     for (const [name, definition] of Object.entries(previousHooks)) {
-      if (name !== 'hooks' && !Object.hasOwn(hooks, name)) hooks[name] = definition
+      if (name !== 'hooks' && name !== 'context-mode' && !Object.hasOwn(hooks, name)) hooks[name] = definition
     }
     for (const [event, groups] of Object.entries(previousHooks.hooks || {})) {
       if (!Array.isArray(groups)) continue
@@ -322,113 +287,62 @@ function syncAgy(ctxPkgDir) {
         hooks.hooks[event].push(group.hooks ? { ...group, hooks: handlers } : handlers[0])
       }
     }
-    for (const groups of Object.values(hooks.hooks || {})) {
-      for (const group of groups) for (const hook of (group.hooks || [group])) {
-        if (hook.command?.startsWith('context-mode ')) hook.command = `CONTEXT_MODE_DIR=${shellQuote(join(HOME, '.local/state/sync-cli-tool/context-mode-agy-data'))} ` + shellQuote(agyBin) + hook.command.slice('context-mode'.length)
+    const rewriteCommand = cmd => {
+      const match = String(cmd || '').match(/^\s*node\s+\.\/(hooks\/[^\s]+\.js)\s*$/)
+      if (!match) return cmd
+      return `CONTEXT_MODE_DB_PATH=${shellQuote(agyDbPath)} ${shellQuote(process.execPath)} ${shellQuote(join(dst, match[1]))}`
+    }
+    if (hooks['context-mode'] && typeof hooks['context-mode'] === 'object') {
+      for (const entries of Object.values(hooks['context-mode'])) {
+        if (!Array.isArray(entries)) continue
+        for (const entry of entries) {
+          if (Array.isArray(entry.hooks)) {
+            for (const hook of entry.hooks) hook.command = rewriteCommand(hook.command)
+          } else if (entry && typeof entry === 'object' && 'command' in entry) {
+            entry.command = rewriteCommand(entry.command)
+          }
+        }
       }
     }
     writeJSON(hookFile, hooks)
-    const entry = { command: agyBin, args: [], env: { CONTEXT_MODE_PLATFORM: 'antigravity-cli', CONTEXT_MODE_DIR: join(HOME, '.local/state/sync-cli-tool/context-mode-agy-data') } }
-    writeJSON(join(dst, 'mcp_config.json'), { mcpServers: { 'context-mode': entry } })
+    const pluginMcp = {
+      command: process.execPath,
+      args: [join(dst, 'server.js')],
+      env: { CONTEXT_MODE_DB_PATH: agyDbPath },
     }
-    const entry = { command: agyBin, args: [], env: { CONTEXT_MODE_PLATFORM: 'antigravity-cli', CONTEXT_MODE_DIR: join(HOME, '.local/state/sync-cli-tool/context-mode-agy-data') } }
-    for (const base of ['config', 'antigravity-cli']) {
-      const file = join(HOME, '.gemini', base, 'mcp_config.json')
-      const config = readJSON(file) || {}
-      config.mcpServers ||= {}
-      config.mcpServers['context-mode'] = entry
-      writeJSON(file, config)
+    writeJSON(join(dst, 'mcp_config.json'), { mcpServers: { ctx: pluginMcp } })
+    const sidecarPath = join(dst, 'sidecars/dashboard/sidecar.json')
+    if (existsSync(sidecarPath)) {
+      const sidecar = readJSON(sidecarPath)
+      sidecar.command = process.execPath
+      sidecar.args = [join(dst, 'sidecars/dashboard/server.mjs')]
+      sidecar.env = { ...(sidecar.env || {}), CONTEXT_MODE_DB_PATH: agyDbPath }
+      writeJSON(sidecarPath, sidecar)
     }
-    if (hasCmd('agy')) execFileSync('agy', ['plugin', 'enable', 'context-mode'], { stdio: 'pipe' })
-    ok('AGY      context-mode v1 isolated plugin and MCP configured')
-    return
   }
-
-  const ctxVersion = existsSync(join(ctxPkgDir, 'package.json')) ? readJSON(join(ctxPkgDir, 'package.json')).version : ''
-  if (Number.parseInt(ctxVersion, 10) >= 2) {
-    const legacy = ['config', 'antigravity-cli', 'antigravity-ide'].some(base => {
-      const manifest=join(HOME,'.gemini',base,'plugins/context-mode/plugin.json')
-      return existsSync(manifest) && Number.parseInt(readJSON(manifest).version,10) < 2
-    })
-    if (legacy) {
-      if (!hasCmd('agy')) throw new Error('Disable the legacy context-mode plugin with agy before syncing v2')
-      execFileSync('agy',['plugin','disable','context-mode'],{stdio:'pipe'})
-      for (const base of ['config', 'antigravity-cli', 'antigravity-ide', 'antigravity']) {
-        const plugin = join(HOME, '.gemini', base, 'plugins', 'context-mode')
-        const manifest = join(plugin, 'plugin.json')
-        if (!existsSync(manifest) || Number.parseInt(readJSON(manifest).version, 10) >= 2) continue
-        const archive = join(HOME, '.local', 'state', 'sync-cli-tool', 'context-mode-v1', base)
-        if (existsSync(archive)) throw new Error(`Legacy plugin archive already exists: ${archive}`)
-        mkdirSync(dirname(archive), { recursive: true, mode: 0o700 })
-        renameSync(plugin, archive)
-      }
+  for (const base of ['config', 'antigravity-cli', 'antigravity-ide', 'antigravity']) {
+    const file = join(HOME, '.gemini', base, 'mcp_config.json')
+    const config = readJSON(file) || {}
+    config.mcpServers ||= {}
+    const legacyEntry = config.mcpServers['context-mode']
+    if (legacyEntry && (
+      String(legacyEntry.command || '').includes('context-mode') ||
+      (Array.isArray(legacyEntry.args) && legacyEntry.args.some(a => String(a).includes('context-mode')))
+    )) {
+      delete config.mcpServers['context-mode']
     }
-    for (const base of ['config', 'antigravity-cli', 'antigravity-ide', 'antigravity']) {
-      const file = join(HOME, '.gemini', base, 'mcp_config.json')
-      const config = readJSON(file) || {}
-      config.mcpServers ||= {}
-      config.mcpServers['context-mode'] = { command: process.execPath, args: [join(ctxPkgDir, 'server.mjs'), '--agent', 'gemini'] }
-      writeJSON(file, config)
+    const pluginBase = base === 'antigravity' ? 'config' : base
+    config.mcpServers.ctx = {
+      $typeName: 'exa.cascade_plugins_pb.CascadePluginCommandTemplate',
+      command: process.execPath,
+      args: [join(HOME, '.gemini', pluginBase, 'plugins/context-mode/server.js')],
+      env: { CONTEXT_MODE_DB_PATH: agyDbPath },
     }
-    warn('AGY      context-mode v2 uses Gemini MCP compatibility only; legacy plugin archived, no upstream AGY hooks')
-    return
+    writeJSON(file, config)
   }
-
-  // AGY loads hooks, MCP servers, rules, and skills from a plugin in its
-  // customization directory. Copy instead of symlinking so AGY treats the
-  // skill files as local plugin content and does not request access to npm's
-  // global installation directory in headless sessions.
-  const pluginSrc = join(ctxPkgDir, 'configs', 'antigravity-cli')
-  const pluginDstGlobal = join(HOME, '.gemini', 'config', 'plugins', 'context-mode')
-  const pluginDstCli    = join(HOME, '.gemini', 'antigravity-cli', 'plugins', 'context-mode')
-  const pluginDstIde    = join(HOME, '.gemini', 'antigravity-ide', 'plugins', 'context-mode')
-
-  if (!existsSync(join(pluginSrc, 'plugin.json'))) {
-    throw new Error(`AGY context-mode plugin is incomplete: ${pluginSrc}`)
-  }
-
-  // Deploy to all three possible locations for Antigravity v1 and v2.0+ decoupled paths
-  cpSync(pluginSrc, pluginDstGlobal, { recursive: true, force: true })
-  cpSync(pluginSrc, pluginDstCli,    { recursive: true, force: true })
-  cpSync(pluginSrc, pluginDstIde,    { recursive: true, force: true })
-
-  for (const dst of [pluginDstGlobal, pluginDstCli, pluginDstIde]) {
-    normalizeAgyContextRule(dst)
-    normalizeAgyContextHooks(dst)
-  }
-
   allowAgyManagedSkillReads()
-
-  // Copy GEMINI.md routing instructions for Antigravity IDE (no hooks support)
-  const geminiMdSrc = join(ctxPkgDir, 'configs', 'antigravity', 'GEMINI.md')
-  if (existsSync(geminiMdSrc)) {
-    const geminiMdGlobal = join(HOME, '.gemini', 'GEMINI.md')
-    const geminiMdApp    = join(HOME, '.gemini', 'antigravity', 'GEMINI.md')
-    cpSync(geminiMdSrc, geminiMdGlobal, { force: true })
-    cpSync(geminiMdSrc, geminiMdApp, { force: true })
-    ok('AGY IDE  GEMINI.md context-mode routing instructions installed')
-  }
-
-  // Ensure context-mode MCP server is registered for Antigravity IDE (MCP-only, no hooks)
-  const ideMcpTargets = [
-    join(HOME, '.gemini', 'antigravity', 'mcp_config.json'),
-    join(HOME, '.gemini', 'antigravity-ide', 'mcp_config.json'),
-  ]
-  for (const mcpFile of ideMcpTargets) {
-    const mcpConfig = readJSON(mcpFile) || { mcpServers: {} }
-    if (!mcpConfig.mcpServers) mcpConfig.mcpServers = {}
-    if (!mcpConfig.mcpServers['context-mode']) {
-      mcpConfig.mcpServers['context-mode'] = {
-        $typeName: 'exa.cascade_plugins_pb.CascadePluginCommandTemplate',
-        command: 'context-mode',
-        args: [],
-      }
-      writeJSON(mcpFile, mcpConfig)
-      ok(`AGY IDE  ${mcpFile} (added context-mode MCP)`)
-    }
-  }
-
-  ok('AGY      context-mode plugin installed (Global, CLI, IDE)')
+  if (hasCmd('agy')) execFileSync('agy', ['plugin', 'enable', 'context-mode'], { stdio: 'pipe' })
+  ok('AGY      antigravity-plugin-context-mode plugin and MCP configured')
 }
 
 // ─── 3. Codex CLI ───────────────────────────────────────────────────────────
@@ -659,21 +573,24 @@ function syncOpenCode() {
 
 console.log('\n🔗 Syncing hooks (context-mode + herdr)...\n')
 
+const needsGlobalContextMode = !process.env.SKIP_CODEX || !process.env.SKIP_OPENCODE
 const HAS_CTX = hasCmd('context-mode')
-const ctxPkgDir = findContextModePkg()
+const ctxPkgDir = needsGlobalContextMode ? findContextModePkg() : null
 repairRtkNodeCollision()
 
-if (!HAS_CTX) {
-  warn('context-mode not installed — context-mode hooks will be skipped')
-  info('Install: npm install -g context-mode')
-} else if (ctxPkgDir) {
-  info(`context-mode package: ${ctxPkgDir}`)
-} else {
-  warn('context-mode binary found but npm package dir not located')
-  info('Rules/skills symlinks will be skipped; hooks will still be configured')
+if (needsGlobalContextMode) {
+  if (!HAS_CTX) {
+    warn('context-mode not installed — Codex/OpenCode context-mode hooks will be skipped')
+    info('Install: npm install -g context-mode')
+  } else if (ctxPkgDir) {
+    info(`context-mode package: ${ctxPkgDir}`)
+  } else {
+    warn('context-mode binary found but npm package dir not located')
+    info('Rules/skills symlinks will be skipped; hooks will still be configured')
+  }
 }
 
-if (!process.env.SKIP_AGY) { try { syncAgy(ctxPkgDir) }     catch (e) { err(`AGY: ${e.message}`) } } else { info('AGY      hooks → skipped') }
+if (!process.env.SKIP_AGY) { try { syncAgy() }     catch (e) { err(`AGY: ${e.message}`) } } else { info('AGY      hooks → skipped') }
 if (!process.env.SKIP_CODEX) { try { syncCodex(ctxPkgDir) }            catch (e) { err(`Codex: ${e.message}`) } } else { info('Codex    hooks → skipped') }
 if (!process.env.SKIP_OPENCODE) { try { syncOpenCode() }         catch (e) { err(`OpenCode: ${e.message}`) } } else { info('OpenCode hooks → skipped') }
 

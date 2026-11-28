@@ -9,7 +9,7 @@ configuration can be maintained in one place.
 | Host | Shared instructions | MCP configuration | RTK/context-mode integration |
 | --- | --- | --- | --- |
 | Codex | `~/.codex/AGENTS.md` and active `$CODEX_HOME/AGENTS.md` | Active profile `config.toml` | Native hooks and MCP; retain the legacy RTK delegate when already installed |
-| Antigravity Global/CLI/IDE/App | `~/.gemini/{config,antigravity-cli,antigravity-ide,antigravity}/AGENTS.md` | Corresponding `mcp_config.json`; existing IDE User config also supported | Native managed plugins; AGY CLI uses the pinned compatible context-mode adapter |
+| Antigravity Global/CLI/IDE/App | `~/.gemini/{config,antigravity-cli,antigravity-ide,antigravity}/AGENTS.md` | Corresponding `mcp_config.json`; existing IDE User config also supported | Native managed plugins; AGY uses `antigravity-plugin-context-mode` |
 | OpenCode v2 | `~/.config/opencode/AGENTS.md` | Existing `opencode.jsonc`, otherwise `opencode.json` | Native context-mode adapter and discovered `plugins/rtk.ts` |
 
 Skills are linked individually into these same host directories. Personal skills,
@@ -139,8 +139,8 @@ npm run mcp:update -- --dry-run
 Installation/update commands without dry-run can download or change packages.
 Updates stop on failure; earlier package changes are not automatically rolled
 back. Cached versions do not establish what a running session loaded. Restart
-sessions after updates. Antigravity CLI's compatible pinned adapter is maintained
-separately from Codex/OpenCode v2. See
+sessions after updates. Antigravity's `antigravity-plugin-context-mode` adapter is
+maintained separately from Codex/OpenCode's `context-mode` v2. See
 [Antigravity recovery](docs/antigravity-session-recovery-guide.md) for history issues.
 
 ## Planning, handoff and teardown

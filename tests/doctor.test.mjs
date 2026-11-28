@@ -203,3 +203,14 @@ test('doctor skips rule checks for agent directories not installed', t => {
   const f=fixture(t);const rules=join(f.home,'.agents/rules');mkdirSync(rules,{recursive:true});writeFileSync(join(rules,'AGENTS.md'),'policy');writeFileSync(join(f.home,'.codex/AGENTS.md'),'policy');
   const r=f.run();assert.doesNotMatch(r.stdout,/\[ERROR\] Instructions AGY Global\/AGENTS.md/);assert.doesNotMatch(r.stdout,/\[ERROR\] Instructions OpenCode\/AGENTS.md/);assert.match(r.stdout,/\[SKIPPED\] Instructions OpenCode\/AGENTS.md/);
 });
+
+test('doctor validates AGY plugin JSON files statically when present', t => {
+  const f=fixture(t);writeFileSync(join(f.mcp,'servers.json'),JSON.stringify({servers:{}}));
+  const dir=join(f.home,'.gemini/config/plugins/context-mode');mkdirSync(dir,{recursive:true});
+  writeFileSync(join(dir,'plugin.json'),JSON.stringify({name:'context-mode',version:'2.0.1'}));
+  writeFileSync(join(dir,'hooks.json'),'{invalid');
+  writeFileSync(join(dir,'mcp_config.json'),JSON.stringify({mcpServers:{ctx:{command:'node',args:['./server.js']}}}));
+  let r=f.run();assert.equal(r.status,1);assert.match(r.stdout,/\[ERROR\] Antigravity context-mode hooks/);
+  writeFileSync(join(dir,'hooks.json'),JSON.stringify({'context-mode':{PreToolUse:[]}}));
+  r=f.run();assert.equal(r.status,0,r.stderr);assert.match(r.stdout,/\[UNVERIFIED\] Antigravity context-mode/);
+});
