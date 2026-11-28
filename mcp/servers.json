@@ -39,46 +39,6 @@
       ],
       "description": "Code intelligence and knowledge graph"
     },
-    "mysql-local-ecb": {
-      "command": [
-        "uvx",
-        "--from",
-        "mysql-mcp-server",
-        "mysql_mcp_server"
-      ],
-      "env": {
-        "MYSQL_HOST": "${MYSQL_LOCAL_ECB_HOST}",
-        "MYSQL_PORT": "${MYSQL_LOCAL_ECB_PORT}",
-        "MYSQL_USER": "${MYSQL_LOCAL_ECB_USER}",
-        "MYSQL_PASSWORD": "${MYSQL_LOCAL_ECB_PASSWORD}",
-        "MYSQL_DATABASE": "${MYSQL_LOCAL_ECB_DB}"
-      },
-      "requires": [
-        "uvx"
-      ],
-      "description": "MySQL MCP \u2014 Local ECB database"
-    },
-    "mysql-develop-ecb": {
-      "command": [
-        "uvx",
-        "--from",
-        "mysql-mcp-server",
-        "mysql_mcp_server"
-      ],
-      "env": {
-        "MYSQL_HOST": "${MYSQL_DEVELOP_ECB_HOST}",
-        "MYSQL_PORT": "${MYSQL_DEVELOP_ECB_PORT}",
-        "MYSQL_USER": "${MYSQL_DEVELOP_ECB_USER}",
-        "MYSQL_PASSWORD": "${MYSQL_DEVELOP_ECB_PASSWORD}",
-        "MYSQL_DATABASE": "${MYSQL_DEVELOP_ECB_DB}",
-        "MYSQL_SSL_MODE": "REQUIRED",
-        "MYSQL_USE_PURE": "true"
-      },
-      "requires": [
-        "uvx"
-      ],
-      "description": "MySQL MCP \u2014 Remote ECB/develop database"
-    },
     "mysql-remote-jcf": {
       "command": [
         "uvx",
