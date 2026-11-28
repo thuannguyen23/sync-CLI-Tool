@@ -10,12 +10,12 @@
 
 import { readFileSync, writeFileSync, existsSync, mkdirSync, chmodSync } from "node:fs";
 import { randomUUID } from 'node:crypto';
-import { execSync } from "node:child_process";
-import { parseEnv } from "node:util";
+import { execFileSync } from "node:child_process";
 import { dirname, join } from "node:path";
 import { homedir } from "node:os";
 
 import { backupFile, codexHome, openCodeConfigPath, readConfig } from './config-utils.mjs';
+import { enabledMcpServers, isMcpSelected, loadSecrets, prepareServer } from './mcp-runtime.mjs';
 
 const HOME = homedir();
 const AGENTS_DIR = join(HOME, ".agents");
@@ -34,20 +34,8 @@ const err = (msg) => { process.exitCode = 1; console.error(`${RED}❌ ${msg}${RE
 const info = (msg) => console.log(`${DIM}   ${msg}${RESET}`);
 
 // ─── Load secrets ────────────────────────────────────────────────────────────
-const secrets = {};
-if (existsSync(SECRETS_FILE)) {
-  Object.entries(parseEnv(readFileSync(SECRETS_FILE, "utf8")))
-    .forEach(([key, raw]) => {
-      let val = raw;
-      if (val.startsWith("~/")) {
-        val = join(HOME, val.slice(2));
-      }
-      secrets[key] = val;
-    });
-} else {
-  warn("secrets.env not found — ${VAR} placeholders will NOT be replaced");
-  info(`Run: cp ${AGENTS_DIR}/secrets.env.example ${SECRETS_FILE}`);
-}
+const secrets = loadSecrets(SECRETS_FILE);
+const enabled = enabledMcpServers(secrets);
 
 function interpolate(value) {
   if (typeof value !== "string") return value;
@@ -73,36 +61,40 @@ try {
     !parsed ||
     typeof parsed !== "object" ||
     !parsed.servers ||
-    typeof parsed.servers !== "object"
+    typeof parsed.servers !== "object" ||
+    Array.isArray(parsed.servers)
   ) {
     err(`servers.json is invalid: Must contain a top-level "servers" object.`);
     process.exit(1);
   }
   servers = parsed.servers;
 
-  // Basic structural validation for each server
+  if ([...enabled].some(name => !Object.hasOwn(servers, name))) {
+    throw new Error('MCP_ENABLED_SERVERS contains a name outside the catalog');
+  }
   for (const [name, config] of Object.entries(servers)) {
-    if (name.startsWith('_') || name.startsWith('//') || config.disabled === true) {
+    if (!isMcpSelected(name, config, enabled)) {
       delete servers[name];
       continue;
     }
-    if (!config.url && (!config.command || !Array.isArray(config.command))) {
+    if (!config || typeof config !== 'object' || Array.isArray(config) ||
+        !(typeof config.url === 'string' && config.url.trim()) &&
+        !(Array.isArray(config.command) && config.command.length &&
+          config.command.every(value => typeof value === 'string' && value.length > 0))) {
       err(
         `servers.json is invalid: Server '${name}' must have either a 'url' string or a 'command' array.`,
       );
       process.exit(1);
     }
-    if (config.requiredSecrets) {
-      if (!Array.isArray(config.requiredSecrets) || config.requiredSecrets.some(k => typeof k !== 'string')) throw new Error('Invalid requiredSecrets');
-      const missing = config.requiredSecrets.filter(key => {
-        const value = String(secrets[key] ?? process.env[key] ?? '').trim();
-        return !value || value === '""' || value === "''";
-      });
-      if (missing.length) {
-        warn(`MCP '${name}' skipped: required secret not configured (${missing.join(', ')})`);
-        skippedForSecrets.add(name);
-        delete servers[name];
-      }
+    if (config.requiredSecrets !== undefined &&
+        (!Array.isArray(config.requiredSecrets) || config.requiredSecrets.some(key => typeof key !== 'string'))) {
+      throw new Error('Invalid requiredSecrets');
+    }
+    const prepared = prepareServer(config, secrets);
+    if (prepared.status !== 'READY') {
+      warn(`MCP '${name}' skipped: ${prepared.detail}`);
+      skippedForSecrets.add(name);
+      delete servers[name];
     }
   }
 } catch (e) {
@@ -113,7 +105,7 @@ try {
 // ─── Resolve binary absolute path ────────────────────────────────────────────
 function resolveBin(cmd) {
   try {
-    return execSync(`which ${cmd}`, { encoding: "utf8", stdio: "pipe" }).trim();
+    return execFileSync("which", ["--", cmd], { encoding: "utf8", stdio: "pipe" }).trim();
   } catch {
     return null; // not found
   }
@@ -155,7 +147,7 @@ function buildAgy() {
       continue;
     }
     checkRequires(name, server.requires);
-    const [cmd, ...args] = server.command;
+    const [cmd, ...args] = server.command.map(interpolate);
     const resolvedCmd = resolveBin(cmd) ?? cmd;
     const binDir = resolvedCmd.includes("/") ? dirname(resolvedCmd) : null;
 
@@ -173,7 +165,7 @@ function buildAgy() {
     mcpServers[name] = {
       $typeName: "exa.cascade_plugins_pb.CascadePluginCommandTemplate",
       command: resolvedCmd,
-      args: args.map((a) => interpolate(a)),
+      args,
       ...(Object.keys(env).length > 0 ? { env } : {}),
     };
   }
@@ -201,11 +193,11 @@ function buildAgyIdeUser() {
       };
       continue;
     }
-    const [cmd, ...args] = server.command;
+    const [cmd, ...args] = server.command.map(interpolate);
     const entryArgs =
       name === "codegraph" && !args.includes("${workspaceFolder}")
         ? [...args, "--path", "${workspaceFolder}"]
-        : args.map((a) => interpolate(a));
+        : args;
     const entry = { command: cmd, args: entryArgs };
     if (server.env && Object.keys(server.env).length > 0) {
       entry.env = Object.fromEntries(
@@ -300,7 +292,6 @@ function buildOpenCode() {
 // global-mcp.toml is NOT read by Codex; config.toml is the correct file.
 // The `codex mcp add` CLI handles all TOML merging safely.
 async function syncCodex() {
-  const { execFileSync } = await import("node:child_process");
   const run = (args, opts = {}) =>
     execFileSync("codex", args, {
       encoding: "utf8",
@@ -320,13 +311,13 @@ async function syncCodex() {
       const cliArgs = ["mcp", "add", name, "--url", resolvedUrl];
       try {
         run(cliArgs);
-        ok(`Codex    (mcp add ${name} → ${resolvedUrl})`);
+        ok(`Codex    (mcp add ${name})`);
       } catch (e) {
         throw new Error(`Codex add failed for ${name}`);
       }
       continue;
     }
-    const [cmd, ...args] = server.command;
+    const [cmd, ...args] = server.command.map(interpolate);
     // Resolve absolute path — Codex runs sandboxed and may not have ~/.local/bin in PATH
     const resolvedCmd = resolveBin(cmd) ?? cmd;
     const cliArgs = ["mcp", "add", name];
@@ -339,7 +330,7 @@ async function syncCodex() {
       }
     }
     cliArgs.push("--");
-    cliArgs.push(resolvedCmd, ...args.map((a) => interpolate(a)));
+    cliArgs.push(resolvedCmd, ...args);
     try {
       run(cliArgs);
       if (replacements.length) {
@@ -348,7 +339,7 @@ async function syncCodex() {
         writeFileSync(configFile, config, { mode: 0o600 });
         chmodSync(configFile, 0o600);
       }
-      ok(`Codex    (mcp add ${name} → ${resolvedCmd})`);
+      ok(`Codex    (mcp add ${name})`);
     } catch (e) {
       throw new Error(`Codex add failed for ${name}`);
     }
@@ -451,6 +442,12 @@ function writeJson(file, data, label) {
       if (stale.length) { err(`Existing optional MCP (${stale.join(', ')}) has no configured secret; preserved without changes in ${file}`); return; }
     }
   }
+  const hasServers = Object.keys(servers).length > 0;
+  const syncOpenCodeModel = !process.env.SKIP_OPENCODE && process.env.SYNC_OPENCODE_MODEL !== undefined;
+  if (!hasServers && !syncOpenCodeModel) {
+    info('No MCP servers eligible for sync. Select servers in secrets.env with MCP_ENABLED_SERVERS.');
+    return;
+  }
   console.log("\n🔌 Syncing MCP configs from servers.json...\n");
 
   const agyFileGlobal = join(HOME, ".gemini/config/mcp_config.json");
@@ -461,7 +458,7 @@ function writeJson(file, data, label) {
   // Resolve the selected OpenCode file inside its own error boundary.
 
 
-  if (!process.env.SKIP_AGY) {
+  if (hasServers && !process.env.SKIP_AGY) {
     try {
       const agyData = buildAgy();
       const targets = [agyFileGlobal, agyFileCli, agyFileIde, agyFileApp];
@@ -479,7 +476,7 @@ function writeJson(file, data, label) {
     info("AGY       → skipped (user opted out)");
   }
 
-  if (!process.env.SKIP_OPENCODE) {
+  if ((hasServers || syncOpenCodeModel) && !process.env.SKIP_OPENCODE) {
     try {
       writeJson(openCodeConfigPath(), buildOpenCode(), "OpenCode ");
     } catch (e) {
@@ -489,7 +486,7 @@ function writeJson(file, data, label) {
     info("OpenCode  → skipped (user opted out)");
   }
 
-  if (!process.env.SKIP_CODEX) {
+  if (hasServers && !process.env.SKIP_CODEX) {
     try {
       await syncCodex();
     } catch (e) {

@@ -146,8 +146,8 @@ if [ ! -f "$AGENTS_DIR/secrets.env" ]; then
   cp "$AGENTS_DIR/secrets.env.example" "$AGENTS_DIR/secrets.env"
   chmod 600 "$AGENTS_DIR/secrets.env"
   warn "secrets.env created from template"
-  info "Fill in your API keys: $AGENTS_DIR/secrets.env"
-  info "Then re-run setup.sh for MCP configs to include real values."
+  info "Select MCP_ENABLED_SERVERS and fill in their inputs: $AGENTS_DIR/secrets.env"
+  info "Then run node scripts/sync-mcp.mjs to register the selected MCP servers."
 else
   ok "secrets.env exists"
 fi

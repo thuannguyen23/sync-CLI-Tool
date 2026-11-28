@@ -658,15 +658,6 @@
       "installedAt": "2026-07-11T02:47:55.419Z",
       "updatedAt": "2026-07-11T02:47:55.419Z"
     },
-    "computer-use": {
-      "source": "stablyai/orca",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/stablyai/orca.git",
-      "skillPath": "skills/computer-use/SKILL.md",
-      "skillFolderHash": "335986bf5b78557d5d6973eea183eeb2dc527eba",
-      "installedAt": "2026-09-08T01:39:48.654Z",
-      "updatedAt": "2026-09-20T00:53:10.248Z"
-    },
     "orca-cli": {
       "source": "stablyai/orca",
       "sourceType": "github",
@@ -790,15 +781,6 @@
       "sourceUrl": "https://github.com/obra/superpowers.git",
       "skillPath": "skills/using-git-worktrees/SKILL.md",
       "skillFolderHash": "d2b8357b922667a091bfe967840abf5ae84ce99c",
-      "installedAt": "2026-10-21T19:37:38.628Z",
-      "updatedAt": "2026-10-21T19:37:38.628Z"
-    },
-    "using-superpowers": {
-      "source": "obra/superpowers",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/obra/superpowers.git",
-      "skillPath": "skills/using-superpowers/SKILL.md",
-      "skillFolderHash": "4c777432715fe58984d212a36aedc6a18472e512",
       "installedAt": "2026-10-21T19:37:38.628Z",
       "updatedAt": "2026-10-21T19:37:38.628Z"
     },

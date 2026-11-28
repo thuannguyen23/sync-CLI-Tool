@@ -33,6 +33,7 @@ function fixture(t, selected = []) {
     });
   }
   write(join(home, '.agents/mcp/servers.json'), { servers: { audit: { command: ['/bin/true'] } } });
+  write(join(home, '.agents/secrets.env'), 'MCP_ENABLED_SERVERS=audit\n');
   return { home, profile, bin, env, write, run };
 }
 
@@ -203,21 +204,76 @@ test('AGY merges personal MCP servers and preserves unrelated settings', t => {
   assert.equal(after.mcpServers.audit.command, '/bin/true');
 });
 
+test('MCP sync does not write host configs without an explicit secrets.env selection', t => {
+  const f = fixture(t, agents);
+  rmSync(join(f.home, '.agents/secrets.env'));
+  f.env.MCP_ENABLED_SERVERS = 'audit';
+  const result = f.run('sync-mcp.mjs');
+  assert.equal(result.status, 0, result.stderr);
+  for (const path of ['.gemini/config/mcp_config.json', '.config/opencode/opencode.json']) {
+    assert.equal(existsSync(join(f.home, path)), false, path);
+  }
+  assert.equal(existsSync(join(f.profile, 'config.toml')), false);
+});
+
+test('MCP sync registers only selected servers with all placeholders resolved', t => {
+  const f = fixture(t, ['AGY', 'OPENCODE']);
+  f.write(join(f.home, '.agents/mcp/servers.json'), { servers: {
+    ready: { command: ['${MCP_FIXTURE_COMMAND}', '${MCP_FIXTURE_ARG}'] },
+    unselected: { command: ['/bin/true'] },
+    disabled: { command: ['/bin/true'], disabled: true },
+    missing: { url: 'https://example.invalid/mcp', headers: { Authorization: '${MCP_FIXTURE_REQUIRED_HEADER}' } },
+  } });
+  f.write(join(f.home, '.agents/secrets.env'), 'MCP_ENABLED_SERVERS=ready, missing, disabled\nMCP_FIXTURE_COMMAND=/bin/true\nMCP_FIXTURE_ARG=fixture-arg\nMCP_FIXTURE_REQUIRED_HEADER=""\n');
+  const result = f.run('sync-mcp.mjs');
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /MCP_FIXTURE_REQUIRED_HEADER/);
+  const agy = JSON.parse(readFileSync(join(f.home, '.gemini/config/mcp_config.json')));
+  const openCode = JSON.parse(readFileSync(join(f.home, '.config/opencode/opencode.json')));
+  assert.deepEqual(Object.keys(agy.mcpServers), ['ready']);
+  assert.equal(agy.mcpServers.ready.command, '/bin/true');
+  assert.deepEqual(agy.mcpServers.ready.args, ['fixture-arg']);
+  assert.deepEqual(Object.keys(openCode.mcp.servers), ['ready']);
+  assert.deepEqual(openCode.mcp.servers.ready.command, ['/bin/true', 'fixture-arg']);
+});
+
+test('MCP sync refuses unknown selections before writing host configs', t => {
+  const f = fixture(t, ['AGY']);
+  f.write(join(f.home, '.agents/secrets.env'), 'MCP_ENABLED_SERVERS=audit, typo\n');
+  const result = f.run('sync-mcp.mjs');
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /MCP_ENABLED_SERVERS contains a name outside the catalog/);
+  assert.equal(existsSync(join(f.home, '.gemini/config/mcp_config.json')), false);
+});
+
+test('MCP sync leaves an existing registration intact when it is removed from the selection', t => {
+  const f = fixture(t, ['AGY']);
+  const path = join(f.home, '.gemini/config/mcp_config.json');
+  const previous = '{"mcpServers":{"audit":{"command":"personal-audit"}}}\n';
+  f.write(path, previous);
+  f.write(join(f.home, '.agents/secrets.env'), 'MCP_ENABLED_SERVERS=\n');
+  const result = f.run('sync-mcp.mjs');
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(readFileSync(path, 'utf8'), previous);
+  assert.equal(existsSync(path + '.bak'), false);
+});
+
 test('optional MCP is registered only after its required credential is filled', t => {
   const f=fixture(t,['AGY']);delete f.env.MCP_FIXTURE_TOKEN;
   f.write(join(f.home,'.agents/mcp/servers.json'),{servers:{optional:{command:['/bin/true'],env:{TOKEN:'${MCP_FIXTURE_TOKEN}'},requiredSecrets:['MCP_FIXTURE_TOKEN']}}});
   const secrets=join(f.home,'.agents/secrets.env'), config=join(f.home,'.gemini/config/mcp_config.json');
-  f.write(secrets,'MCP_FIXTURE_TOKEN=""\n');let r=f.run('sync-mcp.mjs');assert.equal(r.status,0,r.stderr);
-  assert.equal(JSON.parse(readFileSync(config)).mcpServers.optional,undefined);
-  f.write(secrets,'MCP_FIXTURE_TOKEN="fixture"\n');r=f.run('sync-mcp.mjs');assert.equal(r.status,0,r.stderr);
+  f.write(secrets,'MCP_ENABLED_SERVERS=optional\nMCP_FIXTURE_TOKEN=""\n');let r=f.run('sync-mcp.mjs');assert.equal(r.status,0,r.stderr);
+  assert.equal(existsSync(config),false);
+  f.write(secrets,'MCP_ENABLED_SERVERS=optional\nMCP_FIXTURE_TOKEN="fixture"\n');r=f.run('sync-mcp.mjs');assert.equal(r.status,0,r.stderr);
   assert.equal(JSON.parse(readFileSync(config)).mcpServers.optional.env.TOKEN,'fixture');
-  const before=readFileSync(config,'utf8');f.write(secrets,'MCP_FIXTURE_TOKEN=\n');r=f.run('sync-mcp.mjs');
+  const before=readFileSync(config,'utf8');f.write(secrets,'MCP_ENABLED_SERVERS=optional\nMCP_FIXTURE_TOKEN=\n');r=f.run('sync-mcp.mjs');
   assert.notEqual(r.status,0);assert.match(r.stderr,/existing.*optional/i);assert.equal(readFileSync(config,'utf8'),before);
 });
 
 test('OpenCode detects a stale optional MCP at root alongside nested servers', t => {
   const f=fixture(t,['OPENCODE']); delete f.env.MCP_FIXTURE_TOKEN;
   f.write(join(f.home,'.agents/mcp/servers.json'),{servers:{optional:{command:['/bin/true'],requiredSecrets:['MCP_FIXTURE_TOKEN']}}});
+  f.write(join(f.home,'.agents/secrets.env'),'MCP_ENABLED_SERVERS=optional\n');
   const config=join(f.home,'.config/opencode/opencode.json');
   f.write(config,{mcp:{servers:{},optional:{type:'local',command:['old']}}});
   const before=readFileSync(config,'utf8'),r=f.run('sync-mcp.mjs');
@@ -488,7 +544,7 @@ test('AGY does not inject global mksglu context-mode v2 when antigravity-plugin-
 test('Codex never exposes resolved credentials in CLI arguments', t => {
   const f=fixture(t,['CODEX']),token='fixture-secret-DoNotExpose';
   f.write(join(f.home,'.agents/mcp/servers.json'),{servers:{private:{command:['true'],env:{TOKEN:'${PRIVATE_SYNC_FIXTURE}'}}}});
-  f.write(join(f.home,'.agents/secrets.env'),'PRIVATE_SYNC_FIXTURE="'+token+'"\n');
+  f.write(join(f.home,'.agents/secrets.env'),'MCP_ENABLED_SERVERS=private\nPRIVATE_SYNC_FIXTURE="'+token+'"\n');
   f.write(join(f.bin,'codex'),`#!${process.execPath}\nconst fs=require('fs');const args=process.argv.slice(2);fs.appendFileSync(process.env.HOME+'/argv.jsonl',JSON.stringify(args)+'\\n');if(args[1]==='add'){let env='';for(let i=0;i<args.length;i++){if(args[i]==='--env'){const [k,...v]=args[++i].split('=');env+=k+' = '+JSON.stringify(v.join('='))+'\\n';}}fs.writeFileSync(process.env.CODEX_HOME+'/config.toml','[mcp_servers.private]\\ncommand = "true"\\n[mcp_servers.private.env]\\n'+env);}\n`);
   spawnSync('chmod',['+x',join(f.bin,'codex')]);const r=f.run('sync-mcp.mjs');assert.equal(r.status,0,r.stderr);
   assert.equal(readFileSync(join(f.home,'argv.jsonl'),'utf8').includes(token),false);

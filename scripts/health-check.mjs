@@ -3,7 +3,7 @@ import { spawn } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { homedir } from 'node:os';
-import { loadSecrets,prepareServer,publicError } from './mcp-runtime.mjs';
+import { enabledMcpServers,isMcpSelected,loadSecrets,prepareServer,publicError } from './mcp-runtime.mjs';
 const args=process.argv.slice(2),json=args.includes('--json'),mysql=args.includes('--mysql');
 const opencode=args.includes('--opencode');
 let timeout=opencode?60000:8000,selected,model;
@@ -135,8 +135,14 @@ if(opencode){
   const root=join(homedir(),'.agents'),{servers}=JSON.parse(readFileSync(join(root,'mcp/servers.json'),'utf8'));
   if(selected&&!Object.hasOwn(servers,selected))throw new Error('Unknown server');
   const secrets=loadSecrets(join(root,'secrets.env')),results=[],entries=Object.entries(servers).filter(([name])=>!selected||name===selected);
+  const enabled = enabledMcpServers(secrets);
   // Keep startup concurrency bounded: servers may be large Node/Python processes.
-  for(let i=0;i<entries.length;i+=2)results.push(...await Promise.all(entries.slice(i,i+2).map(([name,s])=>check(name,s,secrets))));
+  for(let i=0;i<entries.length;i+=2) {
+    results.push(...await Promise.all(entries.slice(i,i+2).map(([name, server]) =>
+      isMcpSelected(name, server, enabled)
+        ? check(name, server, secrets)
+        : { name, status: 'SKIPPED', detail: 'Not enabled for MCP_ENABLED_SERVERS in secrets.env' })));
+  }
   if(json)console.log(JSON.stringify({results}));else for(const r of results)console.log(`[${r.status}] ${r.name}: ${r.status==='PASS'?`${r.tools.length} tools; MCP initialize and tools/list passed${r.mysqlCall?'; schema call passed':''}`:r.detail}`);
   if(results.some(r=>!['PASS','SKIPPED'].includes(r.status)))process.exitCode=1;
 }catch{console.error('Health check could not read configuration or select the requested server');process.exitCode=1;}

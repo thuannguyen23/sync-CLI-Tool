@@ -78,10 +78,23 @@ cached plugin or `@context-mode` config reference uses it. Custom sources and
 cached/configured plugins are preserved. This avoids unnecessary startup clones
 for old registrations without disabling the directly installed MCP.
 
-To add an MCP, edit `mcp/servers.json`, add credential placeholders to
-`secrets.env.example` when needed, and run the selected-host MCP sync. Missing
-optional credentials skip registration; an existing matching registration without
-its required secret is reported as an error and preserved for review.
+Catalog MCPs require explicit opt-in in `~/.agents/secrets.env`, including tools
+without credentials. Set a comma-separated list of catalog names:
+
+```dotenv
+MCP_ENABLED_SERVERS=context7,codegraph,github
+```
+
+Fill in the inputs referenced by the selected entries. Values in `secrets.env`
+take precedence over the process environment. Only the file controls selection.
+An empty or absent list selects no catalog MCPs. A selected server with missing
+inputs is skipped. If it already exists in a selected host config, sync reports
+the stale registration and stops before writing. Removing a name from the list
+preserves existing host registrations. Native context-mode registration belongs
+to hook/plugin setup and is outside the catalog.
+
+To define a new MCP, edit `mcp/servers.json` and add any input names to
+`secrets.env.example`. Run `node scripts/sync-mcp.mjs` for MCP-only sync.
 
 Ordinary sync preserves OpenCode's model and provider settings. To deliberately
 change its top-level model, use `SYNC_OPENCODE_MODEL=provider/model` with the MCP
@@ -104,7 +117,8 @@ client files remain untouched. These fixtures are not OS security sandboxes.
 `doctor` inspects config, private credential inputs, policy content, skill links
 and supported hook/plugin configuration; it does not execute models or hooks.
 
-MCP connectivity is a separate operation which starts configured servers:
+MCP connectivity is a separate operation which starts eligible catalog servers
+selected in `secrets.env`:
 
 ```bash
 npm run health -- --server github

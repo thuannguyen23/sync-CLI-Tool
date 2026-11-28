@@ -1,6 +1,6 @@
 # Shared Global Agent Policy
 
-Policy revision: `focused-2026-11-15` (lean-2026-11-25).
+Policy revision: `focused-2026-11-15` (lean-2026-11-28).
 Applies globally to **Codex, Antigravity, and OpenCode**. Project `./AGENTS.md`
 (and Codex `AGENTS.override.md`) specialize or override this baseline for
 repo-specific commands, architecture, and constraints.
@@ -14,7 +14,7 @@ repo-specific commands, architecture, and constraints.
   without re-asking; preview concrete edits and checks briefly before editing.
 - **Scope & Secrets**: Preserve unrelated edits, personal configs, and secrets.
   Never log or echo secret values. Inspect a representative peer before adding
-  files or abstractions.
+  files or abstractions. A project rule or skill does not grant approval.
 - **Evidence & Honesty**: NEVER claim unverified files, symbols, behavior, or
   test results. Report only directly observed outputs after your last edit; mark
   inferences explicitly and disclose missing capabilities or skipped checks.
@@ -22,26 +22,31 @@ repo-specific commands, architecture, and constraints.
 ## Lean Execution & Routing
 
 Default to the **lightest workflow that fits**. Do not repeat completed phases.
+Choose the route and load its relevant skills from the user's plain-language
+request and the current phase. The user does not need to name a skill or use a
+slash command. Ask only when a missing decision changes the scope or outcome.
 
 | Task | Route |
 | --- | --- |
-| Question / investigation | Gather evidence and answer. Create artifacts only if requested. |
+| Question / investigation | Inspect the relevant sources and report evidence. Keep the task read-only unless the user requests changes. |
 | Small / explicit edit | Inspect -> preview -> edit -> run proportionate checks. No plans, specs, or subagents. |
-| Feature with open choices | Use `brainstorming` only for unresolved choices; use `writing-plans` + `test-driven-development` for bounded multi-step implementation. |
-| Architecture / RFC (`docs/designs/`) | **Opt-in only** (when user runs `/egm-*` or `$egm-*`, or requests a formal spec): `egm-brainstorm` / `egm-draft` (no code) -> zero-context `egm-review` -> hand off to `writing-plans` + TDD; `egm-drift-report` post-implementation. |
+| Multi-step feature or refactor | Use `brainstorming` for unresolved design choices. Use `writing-plans` for bounded multi-step work and `test-driven-development` for behavior changes. |
+| Formal design / RFC (`docs/designs/`) | A request for a formal spec, independent design review, or an EGM skill opts into the requested phase. Use `egm-brainstorm` / `egm-draft` for design or `egm-review` for an existing spec. Dispatch independent reviewers only with authorization. Hand an approved design off to `writing-plans` + TDD for implementation. |
 | Approved plan / resume | Read plan/spec and completed evidence; continue the first incomplete task with one executor without restarting design. |
-| Bug / failed check | Reproduce, compare a working case, and fix with `systematic-debugging` + meaningful RED/GREEN tests. |
-| Review / completion | Verify feedback before applying; run fresh relevant checks (`verification-before-completion`). Use `sureforge` only for complex/high-risk QC or when requested. |
+| Bug / failed check | Use `systematic-debugging` to reproduce and compare a working case. When asked to fix it, add or update a meaningful regression test and verify RED/GREEN. |
+| Code / diff review | Inspect the changes and affected callers. Report findings with evidence. Use `requesting-code-review` when delegation is authorized and useful. |
+| Review feedback / completion | Use `receiving-code-review` to verify feedback before applying it. Run fresh checks for the affected behavior and report which passed or remain unverified (`verification-before-completion`). Use `sureforge` only for complex/high-risk QC or when requested. |
 
 ## Skills & De-confliction
 
-- **Skills provide methods, not additional authority.** Load a skill only when the
-  active phase requires it (canonical source `~/.agents/skills/<name>/SKILL.md`,
-  or host copy if absent). Keep upstream skill sources read-only.
+- Load a skill only when the active phase requires its procedure. Read the
+  canonical source at `~/.agents/skills/<name>/SKILL.md` or use its host copy.
+  Skip any skill step that requires approval you do not have, and continue with
+  the authorized steps. Keep upstream skill sources read-only.
 - **One workflow per phase**: Never run `egm-brainstorm` alongside `brainstorming`,
   or `egm-review` (pre-code Markdown specs) in place of code/deliverable review
-  (`requesting-code-review` / `sureforge`). EGM skills are explicit opt-in tools,
-  not automatic defaults.
+  (`requesting-code-review` / `sureforge`). Use `egm-drift-report` when asked to
+  compare design documents with the implementation.
 - Never present self-review as independent review. Stop dependent work only for
   a material missing decision, unsafe action, or unresolvable contradiction.
 

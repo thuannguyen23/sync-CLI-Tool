@@ -10,7 +10,7 @@ import {
 } from 'node:fs';
 import { homedir } from 'node:os';
 import { basename, isAbsolute, join, resolve } from 'node:path';
-import { loadSecrets, prepareServer } from './mcp-runtime.mjs';
+import { enabledMcpServers, isMcpSelected, loadSecrets, prepareServer } from './mcp-runtime.mjs';
 import { openCodeConfigPath, readConfig } from './config-utils.mjs';
 import { agentPaths } from './agent-paths.mjs';
 
@@ -53,7 +53,15 @@ function inspectMcp() {
   }
 
   const secrets = loadSecrets(join(agentsDir, 'secrets.env'));
+  const enabled = enabledMcpServers(secrets);
+  if ([...enabled].some(name => !Object.hasOwn(servers, name))) {
+    report('ERROR', 'MCP catalog', 'MCP_ENABLED_SERVERS contains a name outside the catalog');
+  }
   for (const [name, server] of Object.entries(servers)) {
+    if (!isMcpSelected(name, server, enabled)) {
+      report('SKIPPED', `MCP ${name}`, 'Not enabled for MCP_ENABLED_SERVERS in secrets.env');
+      continue;
+    }
     if (!server || typeof server !== 'object' || Array.isArray(server)) {
       report('ERROR', `MCP ${name}`, 'Server configuration must be an object');
       continue;

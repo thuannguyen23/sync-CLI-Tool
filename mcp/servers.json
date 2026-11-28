@@ -103,7 +103,7 @@
         "gh",
         "github-mcp-server"
       ],
-      "description": "Official GitHub MCP server using the signed-in gh account"
+      "description": "Read-only GitHub MCP server using the signed-in gh account"
     },
     "web-search": {
       "command": [
