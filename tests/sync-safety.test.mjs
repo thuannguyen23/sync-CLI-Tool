@@ -756,7 +756,11 @@ test('skill sync preserves personal and unrelated broken symlinks', t => {
 test('AGY plugin deployment saves pre-existing hook before overwrite', t => {
   const f=fixture(t,['AGY']);agyPluginFixture(f);
   f.write(join(f.bin,'agy'),'#!/bin/sh\nexit 0\n');spawnSync('chmod',['+x',join(f.bin,'agy')]);
-  const hook=join(f.home,'.gemini/config/plugins/context-mode/hooks.json');f.write(hook,{personal:{Stop:[]}});const r=f.run('sync-hooks.mjs');assert.equal(r.status,0,r.stderr);assert.match(readFileSync(hook+'.bak','utf8'),/personal/);assert.ok(JSON.parse(readFileSync(hook)).personal);
+  const hook=join(f.home,'.gemini/config/plugins/context-mode/hooks.json');f.write(hook,{personal:{Stop:[]}});
+  const staleRuleBak=join(f.home,'.gemini/config/plugins/context-mode/rules/AGENTS.md.bak');f.write(staleRuleBak,'old rule backup\n');
+  const r=f.run('sync-hooks.mjs');assert.equal(r.status,0,r.stderr);assert.match(readFileSync(hook+'.bak','utf8'),/personal/);assert.ok(JSON.parse(readFileSync(hook)).personal);
+  assert.equal(existsSync(staleRuleBak),false);
+  assert.ok(existsSync(join(f.home,'.local/state/sync-cli-tool/plugin-backups/config/context-mode/AGENTS.md.bak')));
   assert.equal(f.run('sync-hooks.mjs').status,0);assert.ok(JSON.parse(readFileSync(hook)).personal);
   assert.ok(readdirSync(join(f.home,'.gemini/config/plugins/context-mode')).some(n=>n.startsWith('hooks.json.bak.')));
 });

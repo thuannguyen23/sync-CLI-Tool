@@ -95,7 +95,7 @@ if has codegraph; then
   ok "codegraph found: $(which codegraph) ($(codegraph --version 2>/dev/null | head -1))"
 else
   warn "codegraph not found — installing..."
-  if curl -fsSL https://raw.githubusercontent.com/colbymchenry/codegraph/main/install.sh | sh; then
+  if node "$PREREQ_AGENTS_DIR/scripts/install-host-mcps.mjs" --codegraph-only; then
     export PATH="$HOME/.local/bin:$PATH"
     if has codegraph; then
       ok "codegraph installed: $(codegraph --version 2>/dev/null | head -1)"

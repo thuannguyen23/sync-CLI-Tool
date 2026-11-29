@@ -690,9 +690,9 @@
       "sourceType": "github",
       "sourceUrl": "https://github.com/obra/superpowers.git",
       "skillPath": "skills/brainstorming/SKILL.md",
-      "skillFolderHash": "abe5c2fed8c215d4b86b77be1d8a7d0b0562651c",
+      "skillFolderHash": "ad6030de1a8ddc2d31efce46e37509f371555b4f",
       "installedAt": "2026-10-21T19:37:38.628Z",
-      "updatedAt": "2026-10-21T19:37:38.628Z"
+      "updatedAt": "2026-11-29T08:56:33.922Z"
     },
     "diagnosing-superpowers": {
       "source": "obra/superpowers",
@@ -717,9 +717,9 @@
       "sourceType": "github",
       "sourceUrl": "https://github.com/obra/superpowers.git",
       "skillPath": "skills/executing-plans/SKILL.md",
-      "skillFolderHash": "ef38c6c33e88e4248018dab6f03fc1ceda916ba0",
+      "skillFolderHash": "f778c51b3931e85f8d3b498f09bc66a12bda0bc8",
       "installedAt": "2026-10-21T19:37:38.628Z",
-      "updatedAt": "2026-10-21T19:37:38.628Z"
+      "updatedAt": "2026-11-29T08:56:33.926Z"
     },
     "finishing-a-development-branch": {
       "source": "obra/superpowers",
@@ -753,18 +753,18 @@
       "sourceType": "github",
       "sourceUrl": "https://github.com/obra/superpowers.git",
       "skillPath": "skills/subagent-driven-development/SKILL.md",
-      "skillFolderHash": "a9ec528b252e536a404fd0522e32cec31094d669",
+      "skillFolderHash": "b2d41764acf3bcaf876ce1cf301259284624af93",
       "installedAt": "2026-10-21T19:37:38.628Z",
-      "updatedAt": "2026-10-21T19:37:38.628Z"
+      "updatedAt": "2026-11-29T08:56:33.931Z"
     },
     "systematic-debugging": {
       "source": "obra/superpowers",
       "sourceType": "github",
       "sourceUrl": "https://github.com/obra/superpowers.git",
       "skillPath": "skills/systematic-debugging/SKILL.md",
-      "skillFolderHash": "108961c080a6837ad8a188a553e593cc5e6df62d",
+      "skillFolderHash": "e0090b59c1754bb9b554b184a5b8eb1a7db1e8fb",
       "installedAt": "2026-10-21T19:37:38.628Z",
-      "updatedAt": "2026-10-21T19:37:38.628Z"
+      "updatedAt": "2026-11-29T08:56:33.934Z"
     },
     "test-driven-development": {
       "source": "obra/superpowers",
@@ -807,9 +807,9 @@
       "sourceType": "github",
       "sourceUrl": "https://github.com/obra/superpowers.git",
       "skillPath": "skills/writing-skills/SKILL.md",
-      "skillFolderHash": "f761162236b19330da62b22ad0da20f5dac7c6ab",
+      "skillFolderHash": "99a6467dc86c48ee47bf47dc31d012c227ed2479",
       "installedAt": "2026-10-21T19:37:38.628Z",
-      "updatedAt": "2026-10-21T19:37:38.628Z"
+      "updatedAt": "2026-11-29T08:56:33.938Z"
     }
   },
   "dismissed": {

@@ -148,6 +148,8 @@ agent runs. Checker tests or an agent reciting the rules do not prove improvemen
 npm run mcp:install -- --dry-run
 npm run mcp:versions
 npm run mcp:update -- --dry-run
+npm run skills:versions
+npm run skills:update
 ```
 
 Installation/update commands without dry-run can download or change packages.

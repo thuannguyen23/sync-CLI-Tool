@@ -256,7 +256,7 @@ function syncAgy() {
   for (const base of bases) {
     const dst = join(HOME, '.gemini', base, 'plugins/context-mode')
     const previousHooks = existsSync(join(dst, 'hooks.json')) ? readJSON(join(dst, 'hooks.json')) : {}
-    for (const file of ['hooks.json', 'mcp_config.json', 'plugin.json', 'rules/AGENTS.md', 'rules/context-mode.md']) {
+    for (const file of ['hooks.json', 'mcp_config.json', 'plugin.json']) {
       const current = join(dst, file)
       if (!existsSync(current)) continue
       backupFile(current)
@@ -265,6 +265,21 @@ function syncAgy() {
         const digest = createHash('sha256').update(content).digest('hex').slice(0, 16)
         try { copyFileSync(current, current + '.bak.' + digest, constants.COPYFILE_EXCL) }
         catch (error) { if (error.code !== 'EEXIST') throw error }
+      }
+    }
+    // Keep rule backups outside dst/rules/ so Antigravity does not load *.bak files as active rules.
+    const ruleBackupDir = join(HOME, '.local/state/sync-cli-tool/plugin-backups', base, 'context-mode')
+    const rulesDir = join(dst, 'rules')
+    if (existsSync(rulesDir)) {
+      for (const name of readdirSync(rulesDir)) {
+        const ruleFile = join(rulesDir, name)
+        if (name.includes('.bak') && lstatSync(ruleFile).isFile()) {
+          mkdirSync(ruleBackupDir, { recursive: true, mode: 0o700 })
+          const archive = join(ruleBackupDir, name)
+          try { copyFileSync(ruleFile, archive, constants.COPYFILE_EXCL); chmodSync(archive, 0o600) }
+          catch (error) { if (error.code !== 'EEXIST') throw error }
+          unlinkSync(ruleFile)
+        }
       }
     }
     cpSync(agyPluginPkg, dst, { recursive: true, force: true })

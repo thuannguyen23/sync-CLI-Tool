@@ -6,6 +6,8 @@ test('updates refresh declared npm and Python packages without invoking their MC
  assert.ok(commands.some(([cmd,args])=>cmd==='npm'&&args.includes('--package=@upstash/context7-mcp@latest')));
  assert.ok(commands.some(([cmd,args])=>cmd==='uvx'&&args.includes('--upgrade')));
  assert.ok(commands.some(([,args])=>args.some(a=>a.endsWith('install-agy-context-mode.mjs'))&&args.includes('--update')));
+ assert.ok(commands.some(([,args])=>args.some(a=>a.endsWith('install-host-mcps.mjs'))&&args.includes('--codegraph-only')));
+ assert.equal(commands.some(([cmd])=>cmd==='codegraph'),false);
  assert.equal(commands.some(([,args])=>args.includes('tools/call')),false);
  const prev=process.env.SKIP_AGY;process.env.SKIP_AGY='1';
  try{

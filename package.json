@@ -17,6 +17,8 @@
     "mcp:install": "node scripts/install-host-mcps.mjs",
     "mcp:versions": "node scripts/mcp-versions.mjs",
     "mcp:update": "node scripts/update-mcps.mjs",
+    "skills:versions": "node scripts/update-skills.mjs --check",
+    "skills:update": "node scripts/update-skills.mjs",
     "setup": "./setup.sh",
     "teardown": "./teardown.sh"
   },

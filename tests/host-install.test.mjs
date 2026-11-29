@@ -28,6 +28,16 @@ test('RTK checksum failure preserves the installed binary', async t => {
  }),/checksum/);
  assert.equal(readFileSync(binary,'utf8'),'keep');
 });
+test('CodeGraph checksum failure preserves the installed binary', async t => {
+ const {installCodegraph}=await import('../scripts/install-host-mcps.mjs');
+ const root=mkdtempSync(join(tmpdir(),'cg-checksum-'));t.after(()=>rmSync(root,{recursive:true,force:true}));
+ mkdirSync(join(root,'.local/bin'),{recursive:true});const binary=join(root,'.local/bin/codegraph');writeFileSync(binary,'keep-cg');
+ await assert.rejects(()=>installCodegraph(root,root,async url=>{
+  if(url.includes('releases/latest'))return Buffer.from(JSON.stringify({tag_name:'v1.6.5',assets:[{name:'codegraph-linux-x64.tar.gz',browser_download_url:'fixture:archive'},{name:'SHA256SUMS',browser_download_url:'fixture:checksums'}]}));
+  return Buffer.from(url==='fixture:archive'?'invalid archive':'0'.repeat(64)+'  codegraph-linux-x64.tar.gz\n');
+ }),/checksum/);
+ assert.equal(readFileSync(binary,'utf8'),'keep-cg');
+});
 test('AGY plugin installation is isolated, idempotent, migrates legacy v1, and preserves failures', async t => {
  const {installAgyContextMode}=await import('../scripts/install-agy-context-mode.mjs');
  const root=mkdtempSync(join(tmpdir(),'agy-install-'));t.after(()=>rmSync(root,{recursive:true,force:true}));
