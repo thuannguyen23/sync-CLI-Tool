@@ -601,7 +601,7 @@ if (needsGlobalContextMode) {
     info(`context-mode package: ${ctxPkgDir}`)
   } else {
     warn('context-mode binary found but npm package dir not located')
-    info('Rules/skills symlinks will be skipped; hooks will still be configured')
+    info('Package-based Codex/OpenCode v2 hooks will be skipped')
   }
 }
 
