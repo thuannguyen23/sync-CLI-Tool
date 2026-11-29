@@ -1,0 +1,15 @@
+interface:
+  display_name: ECB Code Review
+  short_description: Strict ECB layer review with absolute 100-point scoring
+  default_prompt: Use $ecb-code-review to review this ECB scope by layer, verify Prisma,
+    Firestore and provider boundaries, and report evidence with the fixed 100-point
+    assessment.
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  allow_implicit_invocation: false
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas

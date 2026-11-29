@@ -1,0 +1,15 @@
+interface:
+  display_name: Forbes API Plan
+  short_description: Turn Forbes specs into precise API and infrastructure tables
+  default_prompt: Use $forbes-api-plan to resolve blockers in this Forbes spec, then
+    create API tables and infrastructure traces with exact paths, contracts, rules
+    and pattern evidence.
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  allow_implicit_invocation: false
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas

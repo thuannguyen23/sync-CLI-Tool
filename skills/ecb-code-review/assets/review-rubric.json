@@ -1,0 +1,318 @@
+{
+  "version": "ecb-review-v3",
+  "total_weight": 100,
+  "criterion_count": 38,
+  "status_values": [
+    "PASS",
+    "FAIL",
+    "NA",
+    "UNKNOWN"
+  ],
+  "groups": [
+    {
+      "id": "Controller",
+      "name": "Controller",
+      "weight": 10,
+      "criteria": [
+        {
+          "id": "CTR-01",
+          "label": "Controller boundary",
+          "weight": 4,
+          "inspect": "One HTTP endpoint delegates to one business UseCase under the applicable contract; inspect non-HTTP entrypoints by their actual role. No misplaced direct queries, business transitions or provider payload mapping."
+        },
+        {
+          "id": "CTR-02",
+          "label": "HTTP contract and validation",
+          "weight": 3,
+          "inspect": "Verify route, method, request schema, response DTO, and declared error contract against the approved endpoint source."
+        },
+        {
+          "id": "CTR-03",
+          "label": "Composition and client lifecycle",
+          "weight": 3,
+          "inspect": "Verify actual ECB route/job/factory composition, transaction options, Prisma/Firestore ownership and client cleanup without closing shared or borrowed resources."
+        }
+      ]
+    },
+    {
+      "id": "UseCase",
+      "name": "UseCase",
+      "weight": 14,
+      "criteria": [
+        {
+          "id": "UCA-01",
+          "label": "Application orchestration",
+          "weight": 4,
+          "inspect": "UseCase coordinates permitted Service and Coordinator behavior without owning algorithms or directly performing repository, factory, or policy work."
+        },
+        {
+          "id": "UCA-02",
+          "label": "Command phases and outputs",
+          "weight": 4,
+          "inspect": "Separate preparation/domain work from execution where applicable; preserve named outputs and the approved command/query contract."
+        },
+        {
+          "id": "UCA-03",
+          "label": "Exact phase comments",
+          "weight": 1,
+          "inspect": "Verify the prescribed five-line phase blocks and execution comments only for phases actually present."
+        },
+        {
+          "id": "UCA-04",
+          "label": "Dependency injection and ordering",
+          "weight": 2,
+          "inspect": "Use approved abstractions and required class-field/constructor order; preserve dependency ordering and parallelize only independent work."
+        },
+        {
+          "id": "UCA-05",
+          "label": "Business-source traceability",
+          "weight": 3,
+          "inspect": "Trace behavior and acceptance cases to the designated business source and confirmed amendments; resolve material conflicts."
+        }
+      ]
+    },
+    {
+      "id": "Coordinator",
+      "name": "Coordinator",
+      "weight": 4,
+      "criteria": [
+        {
+          "id": "COO-01",
+          "label": "Coordination ownership",
+          "weight": 2,
+          "inspect": "Coordinate cross-domain decisions while keeping entity/collection algorithms with their domain owners and respecting allowed input representations."
+        },
+        {
+          "id": "COO-02",
+          "label": "No infrastructure effects",
+          "weight": 2,
+          "inspect": "Coordinator performs no database, external I/O, or transaction ownership and depends only on approved business abstractions."
+        }
+      ]
+    },
+    {
+      "id": "Service",
+      "name": "Service",
+      "weight": 10,
+      "criteria": [
+        {
+          "id": "SVC-01",
+          "label": "Queries and guards",
+          "weight": 3,
+          "inspect": "Query methods fetch through the correct port, use the required return shape, and own only permitted contextual guards/error translation."
+        },
+        {
+          "id": "SVC-02",
+          "label": "Create/update delegation",
+          "weight": 3,
+          "inspect": "Preparation delegates creation and transitions to the correct domain owner; it does not duplicate domain algorithms or already-established guards."
+        },
+        {
+          "id": "SVC-03",
+          "label": "Persistence execution",
+          "weight": 2,
+          "inspect": "Execution methods persist through repository capabilities with the declared output and transaction contract; preparation methods do not write."
+        },
+        {
+          "id": "SVC-04",
+          "label": "Narrow injected dependencies",
+          "weight": 2,
+          "inspect": "Use only the required repository capabilities through abstraction; do not perform concrete ORM or provider-client operations in Service."
+        }
+      ]
+    },
+    {
+      "id": "Domain",
+      "name": "Domain",
+      "weight": 12,
+      "criteria": [
+        {
+          "id": "DOM-01",
+          "label": "Construction and identity",
+          "weight": 3,
+          "inspect": "Apply the correct Entity/ValueObject/read-model structure and Factory responsibility, including explicit same-identity versus successor-identity semantics."
+        },
+        {
+          "id": "DOM-02",
+          "label": "Behavior and immutability",
+          "weight": 3,
+          "inspect": "Keep state transitions, entity algorithms, encapsulation, and immutable validated results with their domain owner."
+        },
+        {
+          "id": "DOM-03",
+          "label": "Collection ownership",
+          "weight": 2,
+          "inspect": "First-class collections own collection algorithms and invariants without cross-entity infrastructure access or silent corruption."
+        },
+        {
+          "id": "DOM-04",
+          "label": "Domain and contextual errors",
+          "weight": 2,
+          "inspect": "Distinguish absolute construction invariants from contextual Service errors and preserve meaningful error identities."
+        },
+        {
+          "id": "DOM-05",
+          "label": "Value and type invariants",
+          "weight": 2,
+          "inspect": "ValueObjects and domain types enforce their intended value semantics, valid states, and framework-independent contracts."
+        }
+      ]
+    },
+    {
+      "id": "IRepository",
+      "name": "IRepository",
+      "weight": 6,
+      "criteria": [
+        {
+          "id": "IRP-01",
+          "label": "Capability segregation",
+          "weight": 3,
+          "inspect": "Expand narrow generic/domain capabilities; verify exact parameters, cardinality, absence, named/scalar/Domain/void results and caller compatibility without universal return assumptions."
+        },
+        {
+          "id": "IRP-02",
+          "label": "Framework independence",
+          "weight": 3,
+          "inspect": "Domain/application ports do not expose Prisma/Firestore SDK, HTTP clients or provider transport. Distinguish adapter-internal interfaces from actual inward boundary leakage."
+        }
+      ]
+    },
+    {
+      "id": "DBRepository",
+      "name": "DBRepository",
+      "weight": 10,
+      "criteria": [
+        {
+          "id": "DBR-01",
+          "label": "Database ownership and adapter boundary",
+          "weight": 3,
+          "inspect": "Concrete ECB Prisma/Firestore adapters own persistence and queries without domain algorithms; any combined-source exception needs demonstrated applicability to the affected ECB capability."
+        },
+        {
+          "id": "DBR-02",
+          "label": "Database/domain mapping",
+          "weight": 3,
+          "inspect": "Trace ORM row/document to Props/raw/Domain and reverse persistence mapping, with correct identity and validation ownership; private ORM/SDK results are distinct from public-port results."
+        },
+        {
+          "id": "DBR-03",
+          "label": "Absence and database errors",
+          "weight": 2,
+          "inspect": "Handle not-found and genuine database failures according to the port contract; do not swallow errors or fabricate defaults."
+        },
+        {
+          "id": "DBR-04",
+          "label": "Transaction-bound injection",
+          "weight": 2,
+          "inspect": "Use the intended injected Prisma client or Firestore atomic handle consistently through every adapter/helper/Collection; no fallback or framework leakage into Domain ports."
+        }
+      ]
+    },
+    {
+      "id": "APIRepository",
+      "name": "APIRepository",
+      "weight": 8,
+      "criteria": [
+        {
+          "id": "APR-01",
+          "label": "Private client and configuration",
+          "weight": 2,
+          "inspect": "Keep the concrete provider client private with explicit real/mock configuration and appropriate secret/configuration handling."
+        },
+        {
+          "id": "APR-02",
+          "label": "Provider/domain mapping",
+          "weight": 2,
+          "inspect": "Trace every relevant ECB provider/adapter-selection branch, identity/cardinality, response/request/status mapping and Factory assembly; distinguish public-port contracts from private client outputs and apply scoped new-code boundaries."
+        },
+        {
+          "id": "APR-03",
+          "label": "Upstream failures and timeouts",
+          "weight": 2,
+          "inspect": "Implement the required timeout, transport error, rejected operation, and malformed-success behavior without misleading translation."
+        },
+        {
+          "id": "APR-04",
+          "label": "Retry and idempotency contract",
+          "weight": 2,
+          "inspect": "Verify stable operation identity, retry semantics, and replay handling in the provider port/adapter and its callers."
+        }
+      ]
+    },
+    {
+      "id": "Integrity",
+      "name": "Integrity",
+      "weight": 10,
+      "criteria": [
+        {
+          "id": "INT-01",
+          "label": "Money and rounding",
+          "weight": 3,
+          "inspect": "Use decimal-safe operations and the source-defined currency precision and rounding order/mode; demonstrate actual financial applicability."
+        },
+        {
+          "id": "INT-02",
+          "label": "Concurrency and atomicity",
+          "weight": 3,
+          "inspect": "Protect required multi-write invariants, concurrent state transitions, and replay-sensitive local changes with an approved atomic strategy."
+        },
+        {
+          "id": "INT-03",
+          "label": "External effects and actual transaction lifetime",
+          "weight": 4,
+          "inspect": "Trace the full transaction call graph; separate non-rollbackable financial effects from DB transactions and verify recoverable partial-success handling."
+        }
+      ]
+    },
+    {
+      "id": "Security",
+      "name": "Security",
+      "weight": 8,
+      "criteria": [
+        {
+          "id": "SEC-01",
+          "label": "Authentication and ownership",
+          "weight": 3,
+          "inspect": "Verify server-side authentication, role/function authorization, and resource ownership for the actual protected route and callers."
+        },
+        {
+          "id": "SEC-02",
+          "label": "Secret and PII redaction",
+          "weight": 2,
+          "inspect": "Verify sensitive request, response, log, and provider data are protected by explicit allowlists or evidenced effective masking."
+        },
+        {
+          "id": "SEC-03",
+          "label": "Security input and output boundaries",
+          "weight": 3,
+          "inspect": "Verify security-sensitive validation, allowed fields/values, safe error disclosure, and applicable boundary-specific protections."
+        }
+      ]
+    },
+    {
+      "id": "TestsCoding",
+      "name": "TestsCoding",
+      "weight": 8,
+      "criteria": [
+        {
+          "id": "TST-01",
+          "label": "Meaningful tests and observed checks",
+          "weight": 4,
+          "inspect": "Review relevant regressions and actual required check results at the target revision. Structural scans, test source reads and byte-identical files are not executed passing tests or full semantic coverage."
+        },
+        {
+          "id": "TST-02",
+          "label": "Types and imports",
+          "weight": 2,
+          "inspect": "Verify appropriate types, supported import boundaries/conventions, and relevant static-check evidence without assuming omitted imports."
+        },
+        {
+          "id": "TST-03",
+          "label": "Naming and focused change",
+          "weight": 2,
+          "inspect": "Verify project/family-specific naming, exact case/path/export, complete wiring and focused changes; no forced CRUD/Prisma/Controller-class templates or unrelated legacy churn."
+        }
+      ]
+    }
+  ]
+}

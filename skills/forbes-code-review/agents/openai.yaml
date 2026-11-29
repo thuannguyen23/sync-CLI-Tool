@@ -1,0 +1,15 @@
+interface:
+  display_name: Forbes Code Review
+  short_description: Strict Forbes layer review with absolute 100-point scoring
+  default_prompt: Use $forbes-code-review to review this Forbes change by layer, including
+    Tables and every relevant Delegator branch, with evidence and fixed 100-point
+    scoring.
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  allow_implicit_invocation: false
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
