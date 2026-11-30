@@ -57,6 +57,7 @@ function fixture(t, code, extra={}) {
  const server=join(home,'server.cjs');writeFileSync(server,code);
  const catalog={servers:{fixture:{command:[process.execPath,server],...extra}}};
  writeFileSync(join(home,'.agents/mcp/servers.json'),JSON.stringify(catalog));
+ writeFileSync(join(home,'.agents/secrets.env'),'MCP_ENABLED_SERVERS=fixture\n');
  return {home,catalog,run:args=>new Promise(resolve=>{const p=spawn(process.execPath,[script,'--json','--timeout-ms','500',...(args||[])],{env:{...process.env,HOME:home}});let out='',err='';p.stdout.on('data',d=>out+=d);p.stderr.on('data',d=>err+=d);p.on('exit',status=>resolve({status,out,err}));})};
 }
 const strictServer=`const rl=require('readline').createInterface({input:process.stdin});let ready=false;rl.on('line',l=>{const m=JSON.parse(l);const send=result=>console.log(JSON.stringify({jsonrpc:'2.0',id:m.id,result}));if(m.method==='initialize')send({protocolVersion:'2025-03-26',capabilities:{tools:{}},serverInfo:{name:'fixture',version:'1'}});else if(m.method==='notifications/initialized')ready=true;else if(m.method==='tools/list'){if(!ready)process.exit(3);send({tools:[{name:'fixture'},{name:'get_schema_info'}]});}else if(m.method==='tools/call')console.log(JSON.stringify({jsonrpc:'2.0',id:m.id,result:{isError:true,content:[{type:'text',text:'denied'}]}}));});`;
@@ -67,8 +68,15 @@ test('health fails if a process exits after initialize and does not support tool
  const f=fixture(t,"process.stdin.once('data',()=>{console.log(JSON.stringify({jsonrpc:'2.0',id:1,result:{serverInfo:{name:'bad',version:'1'},capabilities:{tools:{}},protocolVersion:'2025-03-26'}}));process.exit(0)})");
  const r=await f.run();assert.notEqual(r.status,0);assert.equal(JSON.parse(r.out).results[0].status,'ERROR');
 });
+test('health skips a server without opt-in even when explicitly named', async t => {
+ const f = fixture(t, 'process.exit(4)');
+ writeFileSync(join(f.home, '.agents/secrets.env'), 'MCP_ENABLED_SERVERS=\n');
+ const r = await f.run(['--server', 'fixture']);
+ assert.equal(r.status, 0, r.err);
+ assert.match(JSON.parse(r.out).results[0].detail, /MCP_ENABLED_SERVERS/);
+});
 test('health skips empty optional credentials without starting the server',async t=>{
- const f=fixture(t,"process.exit(4)",{requiredSecrets:['HEALTH_OPTIONAL_TEST']});writeFileSync(join(f.home,'.agents/secrets.env'),'HEALTH_OPTIONAL_TEST=""\n');const r=await f.run();assert.equal(r.status,0,r.err);assert.equal(JSON.parse(r.out).results[0].status,'SKIPPED');
+ const f=fixture(t,"process.exit(4)",{requiredSecrets:['HEALTH_OPTIONAL_TEST']});writeFileSync(join(f.home,'.agents/secrets.env'),'MCP_ENABLED_SERVERS=fixture\nHEALTH_OPTIONAL_TEST=""\n');const r=await f.run();assert.equal(r.status,0,r.err);assert.equal(JSON.parse(r.out).results[0].status,'SKIPPED');
 });
 test('health bounds silent servers and reports a failing exit code',async t=>{
  const f=fixture(t,'setInterval(()=>{},1000)'),r=await f.run();assert.notEqual(r.status,0);assert.match(r.out,/timeout/i);
@@ -87,6 +95,7 @@ test('health accepts bounded SSE responses from a Streamable HTTP endpoint',asyn
 });
 test('health treats tool isError as failure and MySQL calls require explicit opt-in',async t=>{
  const f=fixture(t,strictServer);f.catalog.servers['mysql-fixture']=f.catalog.servers.fixture;delete f.catalog.servers.fixture;writeFileSync(join(f.home,'.agents/mcp/servers.json'),JSON.stringify(f.catalog));
+ writeFileSync(join(f.home,'.agents/secrets.env'),'MCP_ENABLED_SERVERS=mysql-fixture\n');
  assert.equal((await f.run()).status,0);const r=await f.run(['--mysql']);assert.notEqual(r.status,0);assert.equal(JSON.parse(r.out).results[0].status,'ERROR');
 });
 test('health actually connects to HTTP MCP with session header, initialized notification and session cleanup',async t=>{

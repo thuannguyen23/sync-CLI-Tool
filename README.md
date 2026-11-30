@@ -9,7 +9,7 @@ configuration can be maintained in one place.
 | Host | Shared instructions | MCP configuration | RTK/context-mode integration |
 | --- | --- | --- | --- |
 | Codex | `~/.codex/AGENTS.md` and active `$CODEX_HOME/AGENTS.md` | Active profile `config.toml` | Native hooks and MCP; retain the legacy RTK delegate when already installed |
-| Antigravity Global/CLI/IDE/App | `~/.gemini/{config,antigravity-cli,antigravity-ide,antigravity}/AGENTS.md` | Corresponding `mcp_config.json`; existing IDE User config also supported | Native managed plugins; AGY CLI uses the pinned compatible context-mode adapter |
+| Antigravity Global/CLI/IDE/App | `~/.gemini/{config,antigravity-cli,antigravity-ide,antigravity}/AGENTS.md` | Corresponding `mcp_config.json`; existing IDE User config also supported | Native managed plugins; AGY uses `antigravity-plugin-context-mode` |
 | OpenCode v2 | `~/.config/opencode/AGENTS.md` | Existing `opencode.jsonc`, otherwise `opencode.json` | Native context-mode adapter and discovered `plugins/rtk.ts` |
 
 Skills are linked individually into these same host directories. Personal skills,
@@ -78,10 +78,23 @@ cached plugin or `@context-mode` config reference uses it. Custom sources and
 cached/configured plugins are preserved. This avoids unnecessary startup clones
 for old registrations without disabling the directly installed MCP.
 
-To add an MCP, edit `mcp/servers.json`, add credential placeholders to
-`secrets.env.example` when needed, and run the selected-host MCP sync. Missing
-optional credentials skip registration; an existing matching registration without
-its required secret is reported as an error and preserved for review.
+Catalog MCPs require explicit opt-in in `~/.agents/secrets.env`, including tools
+without credentials. Set a comma-separated list of catalog names:
+
+```dotenv
+MCP_ENABLED_SERVERS=context7,codegraph,github
+```
+
+Fill in the inputs referenced by the selected entries. Values in `secrets.env`
+take precedence over the process environment. Only the file controls selection.
+An empty or absent list selects no catalog MCPs. A selected server with missing
+inputs is skipped. If it already exists in a selected host config, sync reports
+the stale registration and stops before writing. Removing a name from the list
+preserves existing host registrations. Native context-mode registration belongs
+to hook/plugin setup and is outside the catalog.
+
+To define a new MCP, edit `mcp/servers.json` and add any input names to
+`secrets.env.example`. Run `node scripts/sync-mcp.mjs` for MCP-only sync.
 
 Ordinary sync preserves OpenCode's model and provider settings. To deliberately
 change its top-level model, use `SYNC_OPENCODE_MODEL=provider/model` with the MCP
@@ -104,7 +117,8 @@ client files remain untouched. These fixtures are not OS security sandboxes.
 `doctor` inspects config, private credential inputs, policy content, skill links
 and supported hook/plugin configuration; it does not execute models or hooks.
 
-MCP connectivity is a separate operation which starts configured servers:
+MCP connectivity is a separate operation which starts eligible catalog servers
+selected in `secrets.env`:
 
 ```bash
 npm run health -- --server github
@@ -134,13 +148,15 @@ agent runs. Checker tests or an agent reciting the rules do not prove improvemen
 npm run mcp:install -- --dry-run
 npm run mcp:versions
 npm run mcp:update -- --dry-run
+npm run skills:versions
+npm run skills:update
 ```
 
 Installation/update commands without dry-run can download or change packages.
 Updates stop on failure; earlier package changes are not automatically rolled
 back. Cached versions do not establish what a running session loaded. Restart
-sessions after updates. Antigravity CLI's compatible pinned adapter is maintained
-separately from Codex/OpenCode v2. See
+sessions after updates. Antigravity's `antigravity-plugin-context-mode` adapter is
+maintained separately from Codex/OpenCode's `context-mode` v2. See
 [Antigravity recovery](docs/antigravity-session-recovery-guide.md) for history issues.
 
 ## Planning, handoff and teardown

@@ -1,0 +1,61 @@
+# Spec to implementation table
+
+## Contents
+
+1. Inputs
+2. Repository investigation
+3. Contract and reuse inventory
+4. Rule check and readiness
+5. Table construction and self-review
+
+## 1. Inputs
+
+Record the requested feature cluster and every provided spec. Read linked documents when accessible, preserving task IDs, endpoints, DTO fields, state names and acceptance criteria. Use local project attachments directly when provided. An inaccessible private document is an access blocker when its contents are necessary.
+
+Use requirement keys RQ-01 etc. only as local trace IDs. Distinguish customer requirements from suggested improvements. Do not turn incidental comments or a different product's example into binding behavior.
+
+Fix the target repository and ref. Do not assume develop is the desired implementation branch merely because it is the default. A user-supplied snapshot is valid; record its identity and limits. If target ambiguity changes method availability or architecture, ask after investigating available context.
+
+## 2. Repository investigation
+
+Read project-scope.md, applicable instructions, package/lock/tsconfig conventions and actual entrypoints; resolve multiple source roots. Then inspect the affected routes, UseCases, services, domain contracts, repositories and tests. Search before proposing new names. Favor a few exact relevant siblings over a superficial survey.
+
+For each close pattern, record the responsibility it demonstrates, exact file/symbol/lines/ref, relevant rule and any known noncompliant parts. “Same folder” or “similar feature” is not a sufficient reason. Do not classify a whole file as approved based on one good method.
+
+A bounded pattern may be useful even if another part of that file is legacy. Do not copy the violating part. If a new architectural abstraction needs an exception and no source authorizes it, expose the decision as a blocker.
+
+## 3. Contract and reuse inventory
+
+| Capability needed | Existing symbol + exact signature | Input/output/error semantics | Path + ref | Evidence and limits | Decision |
+|---|---|---|---|---|---|
+| Derived from RQ | Verified symbol or no suitable symbol found | Actual types/domain meaning | Exact existing location | Why it fits or differs | REUSE / MODIFY / NEW |
+
+REUSE means no implementation change to that method. MODIFY means an existing method/file must change; inspect all affected callers. NEW means the method/file is proposed and does not yet exist. A NEW method inside an existing file requires MODIFY for that file in the file manifest. Use separate method and file actions where needed.
+
+Verify permissions, null/undefined/not-found behavior, domain RawDataType versus provider payload, currency/rounding, ordering, errors, sync/async behavior, and side effects before reusing a method. A signature match alone is insufficient.
+
+For a new method, propose the minimal signature/types dictated by the spec and the existing layer boundary. Follow a verified file/naming pattern. Do not invent domain entities to make a table look complete.
+
+## 4. Rule check and readiness
+
+Check the prospective Forbes entrypoint → UseCase → Service → Domain/port → concrete adapter trace. Follow actual lower Table/Database/Firestore Collection, Delegator/factory branches, API client/request/response mapping and shared-schema dependencies using infrastructure-boundaries.md. Do not invent missing layers or mistake effectful Delegators for pure Coordinators.
+
+- Keep request transport validation/auth/response/DI at the established boundary.
+- Prepare domain objects through the applicable services and domain behaviors.
+- Execute persistence through service/port contracts; keep infrastructure types where permitted.
+- Prove actual transaction ownership/commit boundary and provider effect ordering.
+- Check whether the spec defines enough to decide failure, pending/unknown, retry, concurrency and monetary behavior when applicable.
+- Apply relevant exact formatting/naming rules to the affected responsibility, including command phase comments and changed constructor contracts when applicable. A symbol-only rename does not authorize normalizing unrelated methods, imports, comments or wiring merely because the file becomes modified. Still trace every affected consumer and any material behavior exposed by the change.
+- Resolve applicable rule conflicts with cited source scope/explicit decision, not silent precedence.
+
+Use the blocker table if material facts remain unresolved. Do not generate a full implementation plan with “[TBD]” inserted for an unresolved requirement.
+
+## 5. Table construction and self-review
+
+Write tables from the spec and verified inventory, not from generic architecture prose. Keep the 16-column main table; show execution dependencies and use local Step keys to link a per-hop infrastructure/contract table. Record return, absence, identity, validation, connection and effect boundaries explicitly; a generic repository cell is insufficient for a mixed-source path. A ready plan need not create every layer.
+
+Ensure the manifest enumerates controller route/format/types, UseCase/Outputs, actual pure application helper when evidenced, Services, domain/Factory/Format/Collection, narrow interfaces, MySQL/Firestore/API adapters, all affected mapper directions, Table/Database/Collection, Delegator/interface/factory, auth/ID/mail/storage boundaries, runtime wiring, shared-package schemas, schema/migration/config and tests ONLY where affected. Explain why a layer is unchanged or inapplicable.
+
+Specify tests and acceptance evidence as planned checks, not executed results. Follow the actual testing pattern and commands discovered in the project. Do not prescribe global test rewrites or missing tools as requirements.
+
+During self-review, if a table row reveals an unresolved material fact, return BLOCKED output. Once READY is justified, deliver the table without another approval gate.

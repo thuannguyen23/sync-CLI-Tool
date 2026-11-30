@@ -1,0 +1,193 @@
+# Forbes rules: DB Repository
+
+Source status and scope matter. These are self-contained rule cards, not proof that every example in the source was approved. First establish scope. For a changeset, apply a card to introduced/changed behavior and inspect related unchanged code to trace effects; report unrelated legacy findings separately. For an explicit snapshot or full-module/repository audit, apply cards to all existing behavior within that scope; age alone creates no exemption. A material unresolved source conflict is an open question, not an automatic pass or a discretionary penalty. See [decisions](decisions.md) and [source catalog](source-catalog.md). Numeric evaluation comes only from the review scoring policy and rubric. Lookup aliases route source evidence to a canonical comparison card; conflicting source clauses are not identical merely because they share a card. Deduplicate demonstrated root causes, not source-ID counts. Planning uses the rules without a scoring runtime.
+
+Examples marked **schematic** illustrate responsibility and are not claims that the shown symbols, paths or signatures exist in the target repository. Verify exact files and exports against the reviewed revision.
+
+## Contents
+
+- `ECBS-E1` — Name and place DB adapters and mappers precisely
+- `ECBS-E5` — Mark mapping and validation where they occur
+- `ECBS-E2` — Preserve query cardinality and write contracts
+- `ECBS-E3` — Bind every repository to the intended client
+- `ECBS-E4` — Repository translates and persists; Domain decides
+- `S2` — Keep DB and provider responsibilities explicit
+- `ECB-R074` — Keep upsert meaning consistent across layers
+- `ECB-R075` — Specify batch and empty-input behavior
+- `ECB-R076` — Keep absence distinct from failure
+- `ECB-R077` — Preserve schema lifecycle and history
+
+<!-- rule:ECBS-E1 -->
+## ECBS-E1 — Name and place DB adapters and mappers precisely
+
+**Applies when:** Affected code matching the responsibility described below.
+
+**Source status:** Explicit supplied convention; read any named conflict before enforcement.
+
+**Default primary review criterion:** `DBR-02`. **Aliases:** `OB-05-db`; `ECB-R069`.
+
+Use the [Forbes project scope](project-scope.md). Preserve verified `{DomainName}MySQL`, the corresponding Table/Database and source-specific mapper roles; Firestore and specialized adapters retain their actual names. Determine path, case, export and implemented capability from the task source. Do not introduce Prisma because it appears in a dependency manifest. Original Prisma-specific file names in source documents are technology-scoped provenance, not the Forbes template.
+
+Mapper has no DB/provider I/O, workflow, error-selection business policy or persistence. Its output follows the conversion direction: DB row → Props/raw/intermediate and Domain → persistence parameters are different operations. See [infrastructure passes](infrastructure-boundaries.md). Naming describes the role and technology, not a mandate that every concrete class ends in Repository.
+
+The archive's Mapper import-placement prose disagrees with its displayed Prisma → Type → Mapper → IRepository → DomainObject list. Keep deterministic actual grouping and resolve the affected convention rather than calling both orders mandatory.
+
+**Sources:** `ecb-review-code-20260917T190532Z-1-001.zip`, `references/13-repository-rules.md.docx`, §E1; `repository-layer.mdc`, required-files/implementation-pattern, lines 22–30; `Review - Rule.md`, lines 284–292; `ECB_PROJECT_RULEBOOK.md`, ECB-R069, lines 2015–2051.
+<!-- endrule:ECBS-E1 -->
+
+<!-- rule:ECBS-E5 -->
+## ECBS-E5 — Mark mapping and validation where they occur
+
+**Applies when:** Affected code matching the responsibility described below.
+
+**Source status:** Explicit supplied convention; read any named conflict before enforcement.
+
+**Default primary review criterion:** `DBR-02`. **Aliases:** `ECB-R070`.
+
+For affected raw/domain query methods that map a row and validate it, preserve inline `// Mapper` before `Mapper.rowToProps(row)` and `// Validate` before `Factory.validate(id, props)`. Raw queries return the declared domain raw shape without constructing an Entity merely to serialize it again. Domain queries wrap the same mapped/validated data through Factory.
+
+```ts
+// Schematic Forbes MySQL shape; not claimed as an existing method.
+// A Table may already return mapped raw data.
+const raw = await this.accountsTable.selectById(id);
+if (!raw) return undefined; // only if this port permits ordinary absence
+
+// Validate
+AccountFactory.validate(raw.id, raw.props);
+return raw;
+```
+
+Inspect the actual Table/Repository mapping call and put `// Mapper` where conversion occurs; put `// Validate` where the applicable Factory validation occurs. Do not double-map a Table result that is already raw/flattened/intermediate. This schematic validation signature is not a claim that every Forbes Factory accepts two arguments: verify identity and Props ownership in the actual Factory. Raw queries do not construct an Entity merely to serialize it. Outbound DB mappers return persistence parameters; provider ResponseMapper has its separate incremental Props-only rule `OB-05-api`. Legacy direct-Domain mapping is an observation to assess, not a blanket new-code exemption. Never add fake comment blocks where operations do not occur.
+
+**Sources:** `ecb-review-code-20260917T190532Z-1-001.zip`, `references/13-repository-rules.md.docx`, §E5; `Review - Rule.md`, lines 263–279; `ECB_PROJECT_RULEBOOK.md`, ECB-R070, lines 2052–2077.
+<!-- endrule:ECBS-E5 -->
+
+<!-- rule:ECBS-E2 -->
+## ECBS-E2 — Preserve query cardinality and write contracts
+
+**Applies when:** Affected code matching the responsibility described below.
+
+**Source status:** Explicit supplied convention; read any named conflict before enforcement.
+
+**Default primary review criterion:** `IRP-01`. **Aliases:** `ECB-R071`; `ECB-R072`; `GANO-R09`; `GANO-R18`.
+
+Check every in-scope query's actual result contract: single Domain/raw with explicit absence or guaranteed-not-found semantics; multiple Domains as a first-class collection, raw results as arrays. Persisted input is the declared Domain, not an HTTP DTO.
+
+**Incremental query naming:** `Review - Rule.md:379–382` explicitly recognizes existing `findAllBy...` / `findRawAllBy...` as filtered legacy queries and requires `findManyBy...` / `findRawManyBy...` for new methods. Use `find[Raw][Many|All][By...]` for introduced or expressly renamed queries: All unfiltered, Many filtered. An explicit naming-conformance task also brings its designated names into scope. In an ordinary snapshot review, record a pre-existing filtered `AllBy` name as legacy naming; do not deduct solely under this new-method clause or invent a mandatory breaking rename. A change to another responsibility in the same file does not trigger it. If newness/conformance scope is material and cannot be established, mark that naming sub-check UNKNOWN. This narrow source-defined scope does not exempt existing wrong filtering, cardinality, return shape, identity, leakage or other applicable behavior from strict snapshot review. See DEC-QUERY-NAMING in [decisions](decisions.md).
+
+Resolve the actual port generic, implementation and caller: **the supplied Forbes generic `ICreate<T>`, `IUpdate<T>` and `IUpsert<T>` return `Promise<T>`; deletes return `Promise<void>`**. Specialized commands and Service execute methods can differ even between the ECB variants. Do not rewrite them to a universal void or Domain default. Explicit existence booleans, numeric aggregates, identifiers, optional results and named command outcomes require their own semantic contracts; they do not permit arbitrary business DTOs. Separate public-port results from Table/driver/client returns and separately assess legacy transport/SDK exposure. A returned input Domain does not prove refreshed state or transaction commit. See the profile source locators and [return matrix](infrastructure-boundaries.md).
+
+ByFields supports equality fields only; IN/relations/aggregate/locking need explicit domain-named methods, e.g. `findManyByIds`. Put `PrimaryKeys`/`FindManyFields` domain criteria in the Domain `.type.ts`; do not expose Prisma where-input types or `any`. A multi-domain provider repository uses explicit Domain in the method name only for that allowed adapter scope.
+
+**Sources:** `ecb-review-code-20260917T190532Z-1-001.zip`, `references/13-repository-rules.md.docx`, §E2; `Review - Rule.md`, lines 263–279,363–382; `ECB_PROJECT_RULEBOOK.md`, ECB-R071, lines 2078–2116; `ECB_PROJECT_RULEBOOK.md`, ECB-R072, lines 2117–2147; `ECB_Gano_Reusable_PR_Review_Rules_Last_1_Year_v2.md`, R09, lines 187–201; `ECB_Gano_Reusable_PR_Review_Rules_Last_1_Year_v2.md`, R17, lines 297–311; `ECB_Gano_Reusable_PR_Review_Rules_Last_1_Year_v2.md`, R18, lines 312–329.
+<!-- endrule:ECBS-E2 -->
+
+<!-- rule:ECBS-E3 -->
+## ECBS-E3 — Bind every repository to the intended client
+
+**Applies when:** Affected code matching the responsibility described below.
+
+**Source status:** Constructor binding is explicitly accepted by S8; framework-independent inward ports follow the dependency architecture.
+
+**Default primary review criterion:** `DBR-04`. **Aliases:** None.
+
+Forbes MySQL repositories/Tables must share the intended injected `MySQLDatabase` and its bound connection; trace begin/execute/commit/rollback/close. Firestore adapters must use their intended transaction or batch handle. Being transaction-capable does not prove a particular call is transactional.
+
+Domain ports remain framework-independent. Do not require UseCase to pass driver/Firestore handles through each Service method. Multiple stores and providers have separate commit/retry lifetimes; shared names or parallel promises do not establish atomicity. See [infrastructure passes](infrastructure-boundaries.md).
+
+**Source distinction:** the historical E3 optional ORM transaction parameter and S8 constructor binding describe transaction support alternatives. For Forbes, verify actual constructor-bound MySQLDatabase/Firestore ownership without importing an ORM signature into Domain ports. Resolve a genuinely incompatible established port before changing it.
+
+**Schematic correction:** Controller/composition owner constructs repositories with the same intended database object, injects narrow capabilities, and traces the actual begin/commit/rollback lifetime; UseCase executes the business contract without a concrete connection parameter.
+
+**Sources:** `ecb-review-code-20260917T190532Z-1-001.zip`, `references/13-repository-rules.md.docx`, §E3; `ecb-review-code-20260917T190532Z-1-001.zip`, `references/25-codebase-safety-additions.md.docx`, §S8; `ECB_PROJECT_RULEBOOK.md`, ECB-R023, lines 660–690.
+<!-- endrule:ECBS-E3 -->
+
+<!-- rule:ECBS-E4 -->
+## ECBS-E4 — Repository translates and persists; Domain decides
+
+**Applies when:** Affected code matching the responsibility described below.
+
+**Source status:** Explicit supplied convention; read any named conflict before enforcement.
+
+**Default primary review criterion:** `DBR-01`. **Aliases:** `OB-05-general`; `ECB-R068`; `GANO-R08`.
+
+Repository owns DB-specific queries/persistence and infrastructure adaptation. No eligibility, allocation, fee formula, state-machine business policy or mail orchestration. Structural row-to-Props conversion belongs in Mapper; Factory constructs the Domain boundary. Error/absence handling is permitted when it expresses the port/infrastructure contract.
+
+Overview training assigns SQL to Infrastructure. Forbes has Table/Database helpers and some legacy direct-storage paths; do not treat those generations as interchangeable. Workbook Review_Check_List row25 explicitly marks complex SQL placement as nonblocking debt. Do not turn that placement discrepancy into automatic failure without an applicable confirmed module contract; the no-business-logic boundary remains explicit.
+
+**Sources:** `ecb-review-code-20260917T190532Z-1-001.zip`, `references/13-repository-rules.md.docx`, §E4; `Review - Rule.md`, lines 236–292; `Improvement_document_v1.xlsx`, Review_Check_List!C25:E25; `ECB_PROJECT_RULEBOOK.md`, ECB-R068, lines 1985–2014; `ECB_Gano_Reusable_PR_Review_Rules_Last_1_Year_v2.md`, R08, lines 174–186.
+<!-- endrule:ECBS-E4 -->
+
+<!-- rule:S2 -->
+## S2 — Keep DB and provider responsibilities explicit
+
+**Applies when:** Affected code matching the responsibility described below.
+
+**Source status:** Boundary is explicit; mixed-source exception requires source applicability resolution.
+
+**Default primary review criterion:** `DBR-01`. **Aliases:** None.
+
+A DB-only adapter must not hide provider/business workflow I/O. Archive S2 forbids external API I/O in its DB-adapter scope. `Review - Rule.md` explicitly permits combining DB and API data for one Domain while retaining both adapter boundaries; the Forbes profile contains this distinct hydration/aggregation role. Do not raise a blanket violation solely because it reads both sources. Identify the actual port, identity, provider and composition responsibility first; a same-Domain composition allowance does not authorize cross-domain workflow, hidden financial mutation or unsafe retry/commit ordering.
+
+Forbes Delegators are infrastructure strategies, not pure Coordinators or mappers; trace all reachable branches, including provider mutations and compensation. If contradictory restrictions actually govern the same affected responsibility, retain CFX-24 as material UNKNOWN/blocker. Existing mixed code alone neither resolves that conflict nor grants an exception.
+
+**Sources:** `ecb-review-code-20260917T190532Z-1-001.zip`, `references/25-codebase-safety-additions.md.docx`, §S2; `Review - Rule.md`, lines 236–258.
+<!-- endrule:S2 -->
+
+<!-- rule:ECB-R074 -->
+## ECB-R074 — Keep upsert meaning consistent across layers
+
+**Applies when:** Affected code matching the responsibility described below.
+
+**Source status:** Explicit supplied convention; read any named conflict before enforcement.
+
+**Default primary review criterion:** `DBR-01`. **Aliases:** `GANO-R17`.
+
+Interface, Service, Repository and UseCase agree whether the operation creates, updates or performs upsert. Do not implement an upsert as unconditional create or disguise materially different effects under a generic CRUD method. Verify concurrent uniqueness and the domain lifecycle.
+
+**Sources:** `ECB_PROJECT_RULEBOOK.md`, ECB-R074, lines 2179–2208; `ECB_Gano_Reusable_PR_Review_Rules_Last_1_Year_v2.md`, R17, lines 297–311.
+<!-- endrule:ECB-R074 -->
+
+<!-- rule:ECB-R075 -->
+## ECB-R075 — Specify batch and empty-input behavior
+
+**Applies when:** Affected code matching the responsibility described below.
+
+**Source status:** Explicit supplied convention; read any named conflict before enforcement.
+
+**Default primary review criterion:** `DBR-01`. **Aliases:** None.
+
+Use an appropriate batch operation for a true batch update; avoid per-item DB calls where a safe batch exists. Explicitly guard/define empty ID input so it cannot become an unfiltered update or invalid query. Preserve per-item business invariants before batching; do not trade correctness for a superficially shorter query.
+
+**Sources:** `ECB_PROJECT_RULEBOOK.md`, ECB-R075, lines 2209–2237.
+<!-- endrule:ECB-R075 -->
+
+<!-- rule:ECB-R076 -->
+## ECB-R076 — Keep absence distinct from failure
+
+**Applies when:** Affected code matching the responsibility described below.
+
+**Source status:** Explicit supplied convention; read any named conflict before enforcement.
+
+**Default primary review criterion:** `DBR-03`. **Aliases:** None.
+
+A normal missing record returns the port's declared undefined/empty collection or explicitly guaranteed-not-found error. Malformed DB/provider data, connection failures and unexpected exceptions are not ordinary absence. Do not swallow them into undefined/[]/zero. A provider 404 is absence only under the specific endpoint contract. The repository .mdc requires database errors to be converted to domain-specific errors; preserve their actual cause and port contract rather than translating every failure into not-found.
+
+Trace the concrete error boundary through the adapter, inherited helpers and relevant callers. Identify the database condition, resulting project/domain-specific error, and preservation of cause; a generic catch/rethrow is not proof of meaningful translation. `Review - Rule.md:516–519` explicitly allows a wrapper with error-translation responsibility, so it does **not** contradict the MDC conversion duty or ban useful catches. Do not invent an authority blocker merely because both rules exist. If the required translation is demonstrably missing, report it; if the material owner/contract is unread or genuinely disputed, record that specific UNKNOWN. Never infer compliance from the absence of a catch or mandate a mechanical wrapper in every method.
+
+**Sources:** `ECB_PROJECT_RULEBOOK.md`, ECB-R076, lines 2238–2266; `ECB_PROJECT_RULEBOOK.md`, ECB-R084, lines 2485–2518; `ECB_PROJECT_RULEBOOK.md`, ECB-R095, lines 2812–2839; `ECB_Gano_Reusable_PR_Review_Rules_Last_1_Year_v2.md`, R30, lines 502–518; `repository-layer.mdc`, repository-error-handling, lines 34–36; `Review - Rule.md`, method extraction, lines 516–519.
+<!-- endrule:ECB-R076 -->
+
+<!-- rule:ECB-R077 -->
+## ECB-R077 — Preserve schema lifecycle and history
+
+**Applies when:** Affected code matching the responsibility described below.
+
+**Source status:** Explicit supplied convention; read any named conflict before enforcement.
+
+**Default primary review criterion:** `DBR-01`. **Aliases:** None.
+
+Add only fields/relations justified by the business source. Check actual cardinality, nullability, base/provider subtype, unique keys and state lifecycle. Migrations and stricter Factory validation must handle existing records and preserve movement/history needed for audit. A spec update is not permission to delete behavior/data without caller and migration evidence.
+
+**Sources:** `ECB_PROJECT_RULEBOOK.md`, ECB-R077, lines 2267–2304; `Improvement_document_v1.xlsx`, Review_Check_List!C31:E31.
+<!-- endrule:ECB-R077 -->

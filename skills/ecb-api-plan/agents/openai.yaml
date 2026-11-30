@@ -1,0 +1,15 @@
+interface:
+  display_name: ECB API Plan
+  short_description: Turn ECB specs into exact REST API architecture tables
+  default_prompt: Use $ecb-api-plan to resolve blockers in this ECB specification,
+    then produce architecture tables with exact paths, method contracts, rules and
+    pattern evidence.
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  allow_implicit_invocation: false
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas

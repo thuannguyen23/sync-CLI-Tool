@@ -31,7 +31,7 @@ test('doctor reports duplicate OpenCode plugins and never claims model execution
 test('doctor identifies missing inputs, optional skips and native v2 hooks without execution', t => {
   const f=fixture(t);
   writeFileSync(join(f.mcp,'servers.json'),JSON.stringify({servers:{optional:{command:['true'],requiredSecrets:['DOCTOR_OPTIONAL_FIXTURE']},database:{command:['true'],env:{HOST:'${DOCTOR_MISSING_FIXTURE}'}}}}));
-  writeFileSync(join(f.home,'.agents/secrets.env'),'DOCTOR_OPTIONAL_FIXTURE=""\n');
+  writeFileSync(join(f.home,'.agents/secrets.env'),'MCP_ENABLED_SERVERS=optional,database\nDOCTOR_OPTIONAL_FIXTURE=""\n');
   writeFileSync(join(f.home,'.codex/hooks.json'),JSON.stringify({hooks:{Stop:[{hooks:[{command:'node /fixture/context-mode/hook.mjs --agent codex'}]}]}}));
   const r=f.run();assert.match(r.stdout,/\[SKIPPED\] MCP optional/);assert.match(r.stdout,/\[UNCONFIGURED\] MCP database/);assert.match(r.stdout,/Codex context-mode: Hook command is configured/);
 });
@@ -74,6 +74,7 @@ test('reports configured MCP and hooks as unverified without exposing secrets', 
       },
     },
   }));
+  writeFileSync(join(f.home, '.agents/secrets.env'), 'MCP_ENABLED_SERVERS=remote\n');
   const hookPath = join(f.home, '.codex', 'rtk_pre_tool_use.py');
   writeFileSync(hookPath, '# Fixture only; must never execute.\nraise RuntimeError("must not run")\n');
   writeFileSync(join(f.home, '.codex', 'hooks.json'), JSON.stringify({
@@ -98,6 +99,7 @@ test('reports invalid MCP URLs and broken skill links', t => {
   writeFileSync(join(f.mcp, 'servers.json'), JSON.stringify({
     servers: { bad: { url: 'not-a-url' } },
   }));
+  writeFileSync(join(f.home, '.agents/secrets.env'), 'MCP_ENABLED_SERVERS=bad\n');
   rmSync(join(f.target, 'example'));
   symlinkSync(join(f.home, 'missing'), join(f.target, 'example'), 'dir');
 
@@ -202,4 +204,15 @@ test('doctor detects policy drift without requiring a workflow document across t
 test('doctor skips rule checks for agent directories not installed', t => {
   const f=fixture(t);const rules=join(f.home,'.agents/rules');mkdirSync(rules,{recursive:true});writeFileSync(join(rules,'AGENTS.md'),'policy');writeFileSync(join(f.home,'.codex/AGENTS.md'),'policy');
   const r=f.run();assert.doesNotMatch(r.stdout,/\[ERROR\] Instructions AGY Global\/AGENTS.md/);assert.doesNotMatch(r.stdout,/\[ERROR\] Instructions OpenCode\/AGENTS.md/);assert.match(r.stdout,/\[SKIPPED\] Instructions OpenCode\/AGENTS.md/);
+});
+
+test('doctor validates AGY plugin JSON files statically when present', t => {
+  const f=fixture(t);writeFileSync(join(f.mcp,'servers.json'),JSON.stringify({servers:{}}));
+  const dir=join(f.home,'.gemini/config/plugins/context-mode');mkdirSync(dir,{recursive:true});
+  writeFileSync(join(dir,'plugin.json'),JSON.stringify({name:'context-mode',version:'2.0.1'}));
+  writeFileSync(join(dir,'hooks.json'),'{invalid');
+  writeFileSync(join(dir,'mcp_config.json'),JSON.stringify({mcpServers:{ctx:{command:'node',args:['./server.js']}}}));
+  let r=f.run();assert.equal(r.status,1);assert.match(r.stdout,/\[ERROR\] Antigravity context-mode hooks/);
+  writeFileSync(join(dir,'hooks.json'),JSON.stringify({'context-mode':{PreToolUse:[]}}));
+  r=f.run();assert.equal(r.status,0,r.stderr);assert.match(r.stdout,/\[UNVERIFIED\] Antigravity context-mode/);
 });

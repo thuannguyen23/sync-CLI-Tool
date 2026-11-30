@@ -12,8 +12,8 @@ const source = readFileSync(
 
 test('AGY installs context-mode as its native managed plugin', () => {
   assert.match(source, /cpSync/)
-  assert.match(source, /\.gemini', 'config', 'plugins', 'context-mode'/)
-  assert.match(source, /configs', 'antigravity-cli'/)
+  assert.match(source, /\.gemini', base, 'plugins\/context-mode'/)
+  assert.match(source, /antigravity-plugin-context-mode/)
 })
 
 test('AGY does not receive Gemini CLI hook configuration', () => {
@@ -23,17 +23,18 @@ test('AGY does not receive Gemini CLI hook configuration', () => {
   assert.doesNotMatch(source, /'PreCompress'|\"PreCompress\"/)
 })
 
-test('AGY allowlists only its managed skills and writes valid rule frontmatter', () => {
+test('AGY allowlists managed skills, cleans legacy rule symlinks, and drops Gemini fallback', () => {
   assert.match(source, /read_file\(\$\{skillsPath\}\)/)
   assert.match(source, /mcp\(codegraph\/codegraph_explore\)/)
   assert.match(source, /realpathSync/)
-  assert.match(source, /name: context-mode/)
   assert.match(source, /legacy context-mode rule symlink removed/)
+  assert.doesNotMatch(source, /--agent', 'gemini'/)
+  assert.doesNotMatch(source, /configs', 'antigravity-cli'/)
 })
 
 test('AGY IDE receives context-mode MCP server configuration', () => {
-  assert.match(source, /\.gemini', 'antigravity', 'mcp_config\.json'/)
-  assert.match(source, /mcpConfig\.mcpServers\['context-mode'\]/)
+  assert.match(source, /'antigravity-ide', 'antigravity'/)
+  assert.match(source, /config\.mcpServers\.ctx/)
 })
 
 test('sync-hooks configures RTK hooks for AGY and Codex', () => {

@@ -23,8 +23,13 @@ test('version inspection checks all catalog npm and PyPI packages and all host s
  await assert.rejects(()=>readLatest({kind:'npm',package:'example'},async()=>({ok:false})),/registry/);
 });
 
- test('version targets exclude removed Slack and Telegram MCPs', async () => {
-  const {versionTargets}=await import('../scripts/mcp-versions.mjs');
+ test('version targets track antigravity-plugin-context-mode and exclude removed Slack and Telegram MCPs', async t => {
+  const {versionTargets,observed}=await import('../scripts/mcp-versions.mjs');
   const packages=versionTargets({servers:{}}).map(x=>x.package);
   assert.equal(packages.some(x=>/slack|telegram/i.test(x)),false);
+  assert.ok(packages.includes('antigravity-plugin-context-mode'));
+  const root=mkdtempSync(join(tmpdir(),'agy-version-'));t.after(()=>rmSync(root,{recursive:true,force:true}));
+  const pkg=join(root,'.local/share/sync-cli-tool/context-mode-agy/node_modules/antigravity-plugin-context-mode');
+  mkdirSync(pkg,{recursive:true});writeFileSync(join(pkg,'package.json'),JSON.stringify({version:'2.0.1'}));
+  assert.deepEqual(observed({kind:'npm',package:'antigravity-plugin-context-mode',agyPlugin:true},root,''),{observed:'2.0.1',evidence:'AGY isolated plugin'});
  });

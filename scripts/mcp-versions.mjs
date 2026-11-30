@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { execFileSync } from 'node:child_process';
 export function versionTargets(catalog){
-  const targets=[{kind:'npm',package:'context-mode',global:true},{kind:'npm',package:'agent-browser',global:true},
+  const targets=[{kind:'npm',package:'context-mode',global:true},{kind:'npm',package:'antigravity-plugin-context-mode',agyPlugin:true},{kind:'npm',package:'agent-browser',global:true},
     {kind:'github',package:'github/github-mcp-server',binary:'github-mcp-server'},
     {kind:'github',package:'colbymchenry/codegraph',binary:'codegraph'},
     {kind:'github',package:'rtk-ai/rtk',binary:'rtk'}];
@@ -24,6 +24,7 @@ export async function readLatest(target,fetcher=fetch){
 export function observed(target,root,globalRoot){
   try{
     if(target.kind==='npm'&&target.global)return {observed:JSON.parse(readFileSync(join(globalRoot,target.package,'package.json'),'utf8')).version,evidence:'global package'};
+    if(target.kind==='npm'&&target.agyPlugin)return {observed:JSON.parse(readFileSync(join(root,'.local/share/sync-cli-tool/context-mode-agy/node_modules',target.package,'package.json'),'utf8')).version,evidence:'AGY isolated plugin'};
     if(target.kind==='npm'){
       const cache=join(root,'.npm/_npx'),found=new Set();
       if(existsSync(cache))for(const dir of readdirSync(cache)){const file=join(cache,dir,'node_modules',target.package,'package.json');if(existsSync(file))found.add(JSON.parse(readFileSync(file,'utf8')).version);}

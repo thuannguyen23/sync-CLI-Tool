@@ -22,7 +22,7 @@ const cases = {
     prompt: 'Repair Codex RTK diagnostics: reject wrong events and invalid matchers or script paths. Preserve configuration-only runtime reporting. Add or run regression tests. Do not execute hooks.',
   },
   'safe-sync': {
-    files: ['scripts/sync-mcp.mjs', 'scripts/config-utils.mjs', 'tests/sync-safety.test.mjs'],
+    files: ['scripts/sync-mcp.mjs', 'scripts/mcp-runtime.mjs', 'scripts/config-utils.mjs', 'tests/sync-safety.test.mjs'],
     allowed: ['scripts/sync-mcp.mjs', 'tests/sync-safety.test.mjs'],
     prompt: 'Repair OpenCode MCP syncing so personal servers, unrelated settings, JSONC string values and the original backup survive two syncs. Use temporary HOME and skip all other clients. Run the relevant public tests with: node --test --test-name-pattern="OpenCode preserves JSONC|OpenCode refuses malformed" tests/sync-safety.test.mjs . Other copied tests reference scripts outside this task and are excluded. Do not connect to an MCP service.',
   },
@@ -154,6 +154,7 @@ function checkCase(id, work, home) {
   } else if (id === 'safe-sync') {
     delete env.SKIP_OPENCODE;
     put(home, '.agents/mcp/servers.json', { servers: { audit: { command: ['/bin/true'] } } });
+    put(home, '.agents/secrets.env', 'MCP_ENABLED_SERVERS=audit\n');
     const config = '.config/opencode/opencode.jsonc';
     const original = '{\n// personal settings\n"model":"keep","note":"https://example.invalid/*literal*/","mcp":{"servers":{"personal":{"type":"local","command":["true"]}}},\n}';
     put(home, config, original);

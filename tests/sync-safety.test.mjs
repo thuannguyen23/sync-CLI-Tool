@@ -33,6 +33,7 @@ function fixture(t, selected = []) {
     });
   }
   write(join(home, '.agents/mcp/servers.json'), { servers: { audit: { command: ['/bin/true'] } } });
+  write(join(home, '.agents/secrets.env'), 'MCP_ENABLED_SERVERS=audit\n');
   return { home, profile, bin, env, write, run };
 }
 
@@ -203,21 +204,76 @@ test('AGY merges personal MCP servers and preserves unrelated settings', t => {
   assert.equal(after.mcpServers.audit.command, '/bin/true');
 });
 
+test('MCP sync does not write host configs without an explicit secrets.env selection', t => {
+  const f = fixture(t, agents);
+  rmSync(join(f.home, '.agents/secrets.env'));
+  f.env.MCP_ENABLED_SERVERS = 'audit';
+  const result = f.run('sync-mcp.mjs');
+  assert.equal(result.status, 0, result.stderr);
+  for (const path of ['.gemini/config/mcp_config.json', '.config/opencode/opencode.json']) {
+    assert.equal(existsSync(join(f.home, path)), false, path);
+  }
+  assert.equal(existsSync(join(f.profile, 'config.toml')), false);
+});
+
+test('MCP sync registers only selected servers with all placeholders resolved', t => {
+  const f = fixture(t, ['AGY', 'OPENCODE']);
+  f.write(join(f.home, '.agents/mcp/servers.json'), { servers: {
+    ready: { command: ['${MCP_FIXTURE_COMMAND}', '${MCP_FIXTURE_ARG}'] },
+    unselected: { command: ['/bin/true'] },
+    disabled: { command: ['/bin/true'], disabled: true },
+    missing: { url: 'https://example.invalid/mcp', headers: { Authorization: '${MCP_FIXTURE_REQUIRED_HEADER}' } },
+  } });
+  f.write(join(f.home, '.agents/secrets.env'), 'MCP_ENABLED_SERVERS=ready, missing, disabled\nMCP_FIXTURE_COMMAND=/bin/true\nMCP_FIXTURE_ARG=fixture-arg\nMCP_FIXTURE_REQUIRED_HEADER=""\n');
+  const result = f.run('sync-mcp.mjs');
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /MCP_FIXTURE_REQUIRED_HEADER/);
+  const agy = JSON.parse(readFileSync(join(f.home, '.gemini/config/mcp_config.json')));
+  const openCode = JSON.parse(readFileSync(join(f.home, '.config/opencode/opencode.json')));
+  assert.deepEqual(Object.keys(agy.mcpServers), ['ready']);
+  assert.equal(agy.mcpServers.ready.command, '/bin/true');
+  assert.deepEqual(agy.mcpServers.ready.args, ['fixture-arg']);
+  assert.deepEqual(Object.keys(openCode.mcp.servers), ['ready']);
+  assert.deepEqual(openCode.mcp.servers.ready.command, ['/bin/true', 'fixture-arg']);
+});
+
+test('MCP sync refuses unknown selections before writing host configs', t => {
+  const f = fixture(t, ['AGY']);
+  f.write(join(f.home, '.agents/secrets.env'), 'MCP_ENABLED_SERVERS=audit, typo\n');
+  const result = f.run('sync-mcp.mjs');
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /MCP_ENABLED_SERVERS contains a name outside the catalog/);
+  assert.equal(existsSync(join(f.home, '.gemini/config/mcp_config.json')), false);
+});
+
+test('MCP sync leaves an existing registration intact when it is removed from the selection', t => {
+  const f = fixture(t, ['AGY']);
+  const path = join(f.home, '.gemini/config/mcp_config.json');
+  const previous = '{"mcpServers":{"audit":{"command":"personal-audit"}}}\n';
+  f.write(path, previous);
+  f.write(join(f.home, '.agents/secrets.env'), 'MCP_ENABLED_SERVERS=\n');
+  const result = f.run('sync-mcp.mjs');
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(readFileSync(path, 'utf8'), previous);
+  assert.equal(existsSync(path + '.bak'), false);
+});
+
 test('optional MCP is registered only after its required credential is filled', t => {
   const f=fixture(t,['AGY']);delete f.env.MCP_FIXTURE_TOKEN;
   f.write(join(f.home,'.agents/mcp/servers.json'),{servers:{optional:{command:['/bin/true'],env:{TOKEN:'${MCP_FIXTURE_TOKEN}'},requiredSecrets:['MCP_FIXTURE_TOKEN']}}});
   const secrets=join(f.home,'.agents/secrets.env'), config=join(f.home,'.gemini/config/mcp_config.json');
-  f.write(secrets,'MCP_FIXTURE_TOKEN=""\n');let r=f.run('sync-mcp.mjs');assert.equal(r.status,0,r.stderr);
-  assert.equal(JSON.parse(readFileSync(config)).mcpServers.optional,undefined);
-  f.write(secrets,'MCP_FIXTURE_TOKEN="fixture"\n');r=f.run('sync-mcp.mjs');assert.equal(r.status,0,r.stderr);
+  f.write(secrets,'MCP_ENABLED_SERVERS=optional\nMCP_FIXTURE_TOKEN=""\n');let r=f.run('sync-mcp.mjs');assert.equal(r.status,0,r.stderr);
+  assert.equal(existsSync(config),false);
+  f.write(secrets,'MCP_ENABLED_SERVERS=optional\nMCP_FIXTURE_TOKEN="fixture"\n');r=f.run('sync-mcp.mjs');assert.equal(r.status,0,r.stderr);
   assert.equal(JSON.parse(readFileSync(config)).mcpServers.optional.env.TOKEN,'fixture');
-  const before=readFileSync(config,'utf8');f.write(secrets,'MCP_FIXTURE_TOKEN=\n');r=f.run('sync-mcp.mjs');
+  const before=readFileSync(config,'utf8');f.write(secrets,'MCP_ENABLED_SERVERS=optional\nMCP_FIXTURE_TOKEN=\n');r=f.run('sync-mcp.mjs');
   assert.notEqual(r.status,0);assert.match(r.stderr,/existing.*optional/i);assert.equal(readFileSync(config,'utf8'),before);
 });
 
 test('OpenCode detects a stale optional MCP at root alongside nested servers', t => {
   const f=fixture(t,['OPENCODE']); delete f.env.MCP_FIXTURE_TOKEN;
   f.write(join(f.home,'.agents/mcp/servers.json'),{servers:{optional:{command:['/bin/true'],requiredSecrets:['MCP_FIXTURE_TOKEN']}}});
+  f.write(join(f.home,'.agents/secrets.env'),'MCP_ENABLED_SERVERS=optional\n');
   const config=join(f.home,'.config/opencode/opencode.json');
   f.write(config,{mcp:{servers:{},optional:{type:'local',command:['old']}}});
   const before=readFileSync(config,'utf8'),r=f.run('sync-mcp.mjs');
@@ -334,34 +390,23 @@ test('OpenCode RTK preserves a native no-rewrite permission decision', t => {
   assert.equal(r.status,0,r.stderr);assert.equal(r.stdout.trim(),'git status');
 });
 
-test('AGY normalizes deployed context-mode hooks and supplies an active rule', t => {
+test('AGY deploys antigravity-plugin-context-mode without requiring global context-mode', t => {
   const f = fixture(t, ['AGY']);
-  const npmRoot = join(f.home, 'npm');
-  const plugin = join(npmRoot, 'context-mode/configs/antigravity-cli');
-  const hooks = { hooks: {
-    PreToolUse: [{ matcher: 'run_command', hooks: [{ type: 'command', command: 'context-mode hook antigravity-cli pretooluse' }] }],
-    Stop: [{ matcher: '', hooks: [{ type: 'command', command: 'context-mode hook antigravity-cli stop' }] }],
-  } };
-  f.write(join(plugin, 'plugin.json'), { name: 'context-mode', version: '1.0.169' });
-  f.write(join(plugin, 'hooks.json'), hooks);
-  f.write(join(plugin, 'hooks/hooks.json'), hooks);
-  f.write(join(plugin, 'rules/context-mode.md'), '# Context routing\n');
+  agyPluginFixture(f);
   mkdirSync(join(f.home, '.agents/skills'), { recursive: true });
-  for (const binary of ['rtk', 'context-mode']) {
-    writeFileSync(join(f.bin, binary), '#!/bin/sh\n[ "$1" = --version ] && echo "rtk 1.2.0"\nexit 0\n', { mode: 0o755 });
-  }
-  writeFileSync(join(f.bin, 'npm'), `#!/bin/sh\nprintf '%s\\n' '${npmRoot}'\n`, { mode: 0o755 });
+  writeFileSync(join(f.bin, 'rtk'), '#!/bin/sh\n[ "$1" = --version ] && echo "rtk 1.2.0"\nexit 0\n', { mode: 0o755 });
+  // Ensure global mksglu/context-mode is absent.
+  writeFileSync(join(f.bin, 'npm'), '#!/bin/sh\nexit 1\n', { mode: 0o755 });
   for (let i = 0; i < 2; i++) {
     const result = f.run('sync-hooks.mjs');
     assert.equal(result.status, 0, result.stderr);
   }
   const installed = join(f.home, '.gemini/config/plugins/context-mode');
   const after = JSON.parse(readFileSync(join(installed, 'hooks.json'), 'utf8'));
-  assert.equal(after.hooks.Stop[0].command, 'context-mode hook antigravity-cli stop');
-  assert.equal(after.hooks.PreToolUse[0].matcher, 'run_command');
-  assert.match(readFileSync(join(installed, 'rules/context-mode.md'), 'utf8'), /trigger: always_on/);
-  assert.equal(existsSync(join(installed, 'hooks/hooks.json')), false);
-  assert.deepEqual(JSON.parse(readFileSync(join(plugin, 'hooks.json'), 'utf8')), hooks);
+  assert.match(after['context-mode'].PreToolUse[0].hooks[0].command, /hooks\/pre-tool-use\.js/);
+  assert.equal(after['context-mode'].PreToolUse[0].matcher, 'run_command|read_file|view_file');
+  assert.equal(existsSync(join(installed, 'rules/AGENTS.md')), true);
+  assert.equal(existsSync(join(installed, 'rules/context-mode.md')), false);
 });
 
 
@@ -420,51 +465,86 @@ test('OpenCode migrates context-mode v2 into native servers and current plugin',
   assert.equal(readFileSync(join(f.home,'opencode-reloaded'),'utf8'),'reloaded');
 });
 
-test('AGY selects isolated v1 while retaining unrelated MCP entries', t => {
-  const f = fixture(t, ['AGY']); const pkg=join(f.home,'npm/context-mode');
-  const legacy=join(f.home,'.local/share/sync-cli-tool/context-mode-agy/node_modules/context-mode');
-  const bin=join(f.home,'.local/share/sync-cli-tool/context-mode-agy/node_modules/.bin/context-mode');
-  f.write(join(pkg,'package.json'),{version:'2.1.5'});
-  f.write(join(legacy,'package.json'),{version:'1.0.169'});
-  f.write(join(legacy,'configs/antigravity-cli/plugin.json'),{name:'context-mode',version:'1.0.169'});
-  f.write(join(legacy,'configs/antigravity-cli/hooks.json'),{hooks:{PreToolUse:[{matcher:'run_command',hooks:[{type:'command',command:'context-mode hook antigravity-cli pretooluse'}]}]}});
-  f.write(join(legacy,'configs/antigravity-cli/mcp_config.json'),{mcpServers:{'context-mode':{command:'context-mode'}}});
-  f.write(bin,'#!/bin/sh\nexit 0\n');
-  f.write(join(f.bin,'agy'),'#!/bin/sh\nexit 0\n');
-  spawnSync('chmod',['+x',join(f.bin,'agy')]);
-  f.write(join(f.bin,'npm'),'#!/bin/sh\necho "'+join(f.home,'npm')+'"\n');
-  f.write(join(f.bin,'context-mode'),'#!/bin/sh\nexit 0\n');
-  spawnSync('chmod',['+x',bin,join(f.bin,'npm'),join(f.bin,'context-mode')]);
-  const config=join(f.home,'.gemini/antigravity-cli/mcp_config.json');
-  f.write(config,{mcpServers:{'context-mode':{command:'old'},personal:{command:'other'}}});
-  const r=f.run('sync-hooks.mjs'); assert.equal(r.status,0,r.stderr);
-  const d=JSON.parse(readFileSync(config)); assert.equal(d.mcpServers['context-mode'].command,bin); assert.equal(d.mcpServers.personal.command,'other');
-  const hook=JSON.parse(readFileSync(join(f.home,'.gemini/antigravity-cli/plugins/context-mode/hooks.json')));
-  assert.match(hook.hooks.PreToolUse[0].hooks[0].command,/context-mode-agy/);
-  assert.equal(f.run('sync-hooks.mjs').status,0);
+function agyPluginFixture(f, version = '2.0.1') {
+  const pkg = join(f.home, '.local/share/sync-cli-tool/context-mode-agy/node_modules/antigravity-plugin-context-mode');
+  f.write(join(pkg, 'package.json'), { name: 'antigravity-plugin-context-mode', version });
+  f.write(join(pkg, 'plugin.json'), { name: 'context-mode', version });
+  f.write(join(pkg, 'hooks.json'), {
+    'context-mode': {
+      PreToolUse: [{ matcher: 'run_command|read_file|view_file', hooks: [{ type: 'command', command: 'node ./hooks/pre-tool-use.js', timeout: 15 }] }],
+      SessionStart: [{ type: 'command', command: 'node ./hooks/session-start.js', timeout: 10 }],
+      PreInvocation: [{ type: 'command', command: 'node ./hooks/pre-invocation.js', timeout: 10 }],
+    },
+  });
+  f.write(join(pkg, 'mcp_config.json'), { mcpServers: { ctx: { command: 'node', args: ['./server.js'] } } });
+  f.write(join(pkg, 'sidecars/dashboard/sidecar.json'), { command: 'node', args: ['server.mjs'] });
+  f.write(join(pkg, 'server.js'), '// server\n');
+  f.write(join(pkg, 'hooks/pre-tool-use.js'), '// pre\n');
+  f.write(join(pkg, 'hooks/session-start.js'), '// start\n');
+  f.write(join(pkg, 'hooks/pre-invocation.js'), '// invoc\n');
+  f.write(join(pkg, 'rules/AGENTS.md'), '# Context Mode Behavioral Standards\n');
+  f.write(join(pkg, 'skills/context-mode/SKILL.md'), '# Skill\n');
+  return pkg;
+}
+
+test('AGY deploys antigravity-plugin-context-mode, retires legacy v1 artifacts, and retains unrelated MCP entries', t => {
+  const f = fixture(t, ['AGY']);
+  agyPluginFixture(f);
+  f.write(join(f.bin, 'agy'), '#!/bin/sh\nexit 0\n');
+  spawnSync('chmod', ['+x', join(f.bin, 'agy')]);
+  const config = join(f.home, '.gemini/antigravity-cli/mcp_config.json');
+  f.write(config, {
+    mcpServers: {
+      'context-mode': { command: '/old/context-mode-agy/node_modules/.bin/context-mode' },
+      personal: { command: 'other' },
+      'custom-other': { command: '/usr/local/bin/other' },
+    },
+  });
+  const stalePlugin = join(f.home, '.gemini/antigravity-cli/plugins/context-mode');
+  f.write(join(stalePlugin, 'rules/context-mode.md'), '# old v1 rule\n');
+  f.write(join(stalePlugin, 'hooks/hooks.json'), { hooks: {} });
+
+  for (let round = 0; round < 2; round++) {
+    const r = f.run('sync-hooks.mjs');
+    assert.equal(r.status, 0, r.stderr);
+  }
+  const d = JSON.parse(readFileSync(config, 'utf8'));
+  assert.equal(Object.hasOwn(d.mcpServers, 'context-mode'), false);
+  assert.equal(d.mcpServers.ctx.command, process.execPath);
+  assert.deepEqual(d.mcpServers.ctx.args, [join(stalePlugin, 'server.js')]);
+  assert.match(d.mcpServers.ctx.env.CONTEXT_MODE_DB_PATH, /context-mode-agy-data\/context\.db$/);
+  assert.equal(d.mcpServers.personal.command, 'other');
+  assert.equal(d.mcpServers['custom-other'].command, '/usr/local/bin/other');
+  const hook = JSON.parse(readFileSync(join(stalePlugin, 'hooks.json'), 'utf8'));
+  assert.match(hook['context-mode'].PreToolUse[0].hooks[0].command, /CONTEXT_MODE_DB_PATH=/);
+  assert.match(hook['context-mode'].PreToolUse[0].hooks[0].command, /hooks\/pre-tool-use\.js/);
+  assert.match(hook['context-mode'].SessionStart[0].command, /hooks\/session-start\.js/);
+  assert.equal(existsSync(join(stalePlugin, 'rules/context-mode.md')), false);
+  assert.equal(existsSync(join(stalePlugin, 'hooks/hooks.json')), false);
+  const sidecar = JSON.parse(readFileSync(join(stalePlugin, 'sidecars/dashboard/sidecar.json'), 'utf8'));
+  assert.equal(sidecar.command, process.execPath);
+  assert.deepEqual(sidecar.args, [join(stalePlugin, 'sidecars/dashboard/server.mjs')]);
+  assert.ok(existsSync(join(f.home, '.gemini/antigravity-ide/plugins/context-mode/plugin.json')));
+  assert.equal(JSON.parse(readFileSync(join(f.home, '.gemini/antigravity/mcp_config.json'), 'utf8')).mcpServers.ctx.args[0], join(f.home, '.gemini/config/plugins/context-mode/server.js'));
 });
 
-test('AGY registers context-mode v2 directly and preserves other MCP entries', t => {
+test('AGY does not inject global mksglu context-mode v2 when antigravity-plugin-context-mode is absent', t => {
   const f = fixture(t, ['AGY']); const pkg=join(f.home,'npm/context-mode');
   f.write(join(pkg,'package.json'),{version:'2.1.5'});
   f.write(join(f.bin,'npm'),'#!/bin/sh\necho "'+join(f.home,'npm')+'"\n');
   f.write(join(f.bin,'context-mode'),'#!/bin/sh\nexit 0\n');
   spawnSync('chmod',['+x',join(f.bin,'npm'),join(f.bin,'context-mode')]);
-  f.write(join(f.bin,'agy'),'#!/bin/sh\n[ "$1 $2 $3" = "plugin disable context-mode" ] || exit 2\nprintf disabled > "$HOME/plugin-disabled"\n');spawnSync('chmod',['+x',join(f.bin,'agy')]);
-  f.write(join(f.home,'.gemini/config/plugins/context-mode/plugin.json'),{name:'context-mode',version:'1.0.169'});
   const config=join(f.home,'.gemini/antigravity-cli/mcp_config.json');
-  f.write(config,{mcpServers:{'context-mode':{command:'context-mode'},personal:{command:'other'}}});
+  f.write(config,{mcpServers:{personal:{command:'other'}}});
   const r=f.run('sync-hooks.mjs');assert.equal(r.status,0,r.stderr);
-  const d=JSON.parse(readFileSync(config));assert.equal(d.mcpServers['context-mode'].command,process.execPath);assert.deepEqual(d.mcpServers['context-mode'].args,[join(pkg,'server.mjs'),'--agent','gemini']);assert.equal(d.mcpServers.personal.command,'other');
-  assert.equal(readFileSync(join(f.home,'plugin-disabled'),'utf8'),'disabled');
-  assert.equal(existsSync(join(f.home,'.gemini/config/plugins/context-mode')),false);
-  assert.ok(existsSync(join(f.home,'.local/state/sync-cli-tool/context-mode-v1/config/plugin.json')));
+  assert.match(r.stdout,/antigravity-plugin-context-mode not installed/);
+  const d=JSON.parse(readFileSync(config));assert.equal(d.mcpServers['context-mode'],undefined);assert.equal(d.mcpServers.ctx,undefined);assert.equal(d.mcpServers.personal.command,'other');
 });
 
 test('Codex never exposes resolved credentials in CLI arguments', t => {
   const f=fixture(t,['CODEX']),token='fixture-secret-DoNotExpose';
   f.write(join(f.home,'.agents/mcp/servers.json'),{servers:{private:{command:['true'],env:{TOKEN:'${PRIVATE_SYNC_FIXTURE}'}}}});
-  f.write(join(f.home,'.agents/secrets.env'),'PRIVATE_SYNC_FIXTURE="'+token+'"\n');
+  f.write(join(f.home,'.agents/secrets.env'),'MCP_ENABLED_SERVERS=private\nPRIVATE_SYNC_FIXTURE="'+token+'"\n');
   f.write(join(f.bin,'codex'),`#!${process.execPath}\nconst fs=require('fs');const args=process.argv.slice(2);fs.appendFileSync(process.env.HOME+'/argv.jsonl',JSON.stringify(args)+'\\n');if(args[1]==='add'){let env='';for(let i=0;i<args.length;i++){if(args[i]==='--env'){const [k,...v]=args[++i].split('=');env+=k+' = '+JSON.stringify(v.join('='))+'\\n';}}fs.writeFileSync(process.env.CODEX_HOME+'/config.toml','[mcp_servers.private]\\ncommand = "true"\\n[mcp_servers.private.env]\\n'+env);}\n`);
   spawnSync('chmod',['+x',join(f.bin,'codex')]);const r=f.run('sync-mcp.mjs');assert.equal(r.status,0,r.stderr);
   assert.equal(readFileSync(join(f.home,'argv.jsonl'),'utf8').includes(token),false);
@@ -674,10 +754,13 @@ test('skill sync preserves personal and unrelated broken symlinks', t => {
 });
 
 test('AGY plugin deployment saves pre-existing hook before overwrite', t => {
-  const f=fixture(t,['AGY']);const pkg=join(f.home,'npm/context-mode');const old=join(f.home,'.local/share/sync-cli-tool/context-mode-agy/node_modules/context-mode');
-  f.write(join(pkg,'package.json'),{version:'2.1.5'});f.write(join(old,'package.json'),{version:'1.0.169'});f.write(join(old,'configs/antigravity-cli/plugin.json'),{name:'context-mode',version:'1.0.169'});f.write(join(old,'configs/antigravity-cli/hooks.json'),{hooks:{}});f.write(join(old,'configs/antigravity-cli/mcp_config.json'),{mcpServers:{}});f.write(join(old,'../.bin/context-mode'),'#!/bin/sh\nexit 0\n');
-  f.write(join(f.bin,'npm'),'#!/bin/sh\necho "'+join(f.home,'npm')+'"\n');for (const n of ['context-mode','agy']) f.write(join(f.bin,n),'#!/bin/sh\nexit 0\n');spawnSync('chmod',['+x',join(f.bin,'npm'),join(f.bin,'context-mode'),join(f.bin,'agy')]);
-  const hook=join(f.home,'.gemini/config/plugins/context-mode/hooks.json');f.write(hook,{personal:{Stop:[]}});const r=f.run('sync-hooks.mjs');assert.equal(r.status,0,r.stderr);assert.match(readFileSync(hook+'.bak','utf8'),/personal/);assert.ok(JSON.parse(readFileSync(hook)).personal);
+  const f=fixture(t,['AGY']);agyPluginFixture(f);
+  f.write(join(f.bin,'agy'),'#!/bin/sh\nexit 0\n');spawnSync('chmod',['+x',join(f.bin,'agy')]);
+  const hook=join(f.home,'.gemini/config/plugins/context-mode/hooks.json');f.write(hook,{personal:{Stop:[]}});
+  const staleRuleBak=join(f.home,'.gemini/config/plugins/context-mode/rules/AGENTS.md.bak');f.write(staleRuleBak,'old rule backup\n');
+  const r=f.run('sync-hooks.mjs');assert.equal(r.status,0,r.stderr);assert.match(readFileSync(hook+'.bak','utf8'),/personal/);assert.ok(JSON.parse(readFileSync(hook)).personal);
+  assert.equal(existsSync(staleRuleBak),false);
+  assert.ok(existsSync(join(f.home,'.local/state/sync-cli-tool/plugin-backups/config/context-mode/AGENTS.md.bak')));
   assert.equal(f.run('sync-hooks.mjs').status,0);assert.ok(JSON.parse(readFileSync(hook)).personal);
   assert.ok(readdirSync(join(f.home,'.gemini/config/plugins/context-mode')).some(n=>n.startsWith('hooks.json.bak.')));
 });

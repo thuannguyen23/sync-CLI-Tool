@@ -6,6 +6,6 @@ if [ -z "${GITHUB_PERSONAL_ACCESS_TOKEN:-}" ]; then
   export GITHUB_PERSONAL_ACCESS_TOKEN
 fi
 if [ -x "$HOME/.local/bin/github-mcp-server" ]; then
-  exec "$HOME/.local/bin/github-mcp-server" stdio
+  exec "$HOME/.local/bin/github-mcp-server" stdio --read-only
 fi
-exec github-mcp-server stdio
+exec github-mcp-server stdio --read-only

@@ -7,13 +7,16 @@ import { spawn } from 'node:child_process';
 import { versionTargets } from './mcp-versions.mjs';
 import { assertNodeVersion } from './node-version.mjs';
 export function updateCommands(catalog) {
-  const commands=[['npm',['install','-g','context-mode@latest','agent-browser@latest']],['codegraph',['upgrade']]];
+  const globalNpm=[...(!process.env.SKIP_CODEX||!process.env.SKIP_OPENCODE?['context-mode@latest']:[]),'agent-browser@latest'];
+  const commands=[['npm',['install','-g',...globalNpm]]];
   for(const target of versionTargets(catalog)){
-    if(target.kind==='npm'&&!target.global)commands.push(['npm',['exec','--yes',`--package=${target.package}@latest`,'--','node','-e','process.stdout.write("MCP package refreshed\\n")']]);
+    if(target.kind==='npm'&&!target.global&&!target.agyPlugin)commands.push(['npm',['exec','--yes',`--package=${target.package}@latest`,'--','node','-e','process.stdout.write("MCP package refreshed\\n")']]);
     if(target.kind==='pypi')commands.push(['uvx',['--upgrade','--from',target.package,'python','-c',`import importlib.metadata; print(importlib.metadata.version(${JSON.stringify(target.package)}))`]]);
   }
   commands.push([process.execPath,[fileURLToPath(new URL('./install-host-mcps.mjs',import.meta.url)),'--update']]);
   commands.push([process.execPath,[fileURLToPath(new URL('./install-host-mcps.mjs',import.meta.url)),'--rtk-only']]);
+  commands.push([process.execPath,[fileURLToPath(new URL('./install-host-mcps.mjs',import.meta.url)),'--codegraph-only']]);
+  if(!process.env.SKIP_AGY)commands.push([process.execPath,[fileURLToPath(new URL('./install-agy-context-mode.mjs',import.meta.url)),'--update']]);
   commands.push([process.execPath,[fileURLToPath(new URL('./sync-mcp.mjs',import.meta.url))]]);
   commands.push([process.execPath,[fileURLToPath(new URL('./sync-hooks.mjs',import.meta.url))]]);
   return commands;

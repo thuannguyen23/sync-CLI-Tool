@@ -1,0 +1,384 @@
+{
+  "rubric_version": "ecb-review-v3",
+  "scope": {
+    "id": "illustrative-arithmetic-fixture",
+    "mode": "snippet",
+    "base": "fixture-base",
+    "head": "fixture-head",
+    "complete": true,
+    "files": [
+      "references/scoring.md#illustrative-fixture"
+    ],
+    "limitations": []
+  },
+  "checks": [
+    {
+      "id": "CTR-01",
+      "status": "PASS",
+      "reason": "Arithmetic fixture stipulates that controller boundary is satisfied; this is not production evidence.",
+      "evidence": [
+        "references/scoring.md#illustrative-fixture"
+      ],
+      "findings": []
+    },
+    {
+      "id": "CTR-02",
+      "status": "PASS",
+      "reason": "Arithmetic fixture stipulates that http contract and validation is satisfied; this is not production evidence.",
+      "evidence": [
+        "references/scoring.md#illustrative-fixture"
+      ],
+      "findings": []
+    },
+    {
+      "id": "CTR-03",
+      "status": "PASS",
+      "reason": "Arithmetic fixture stipulates that composition and client lifecycle is satisfied; this is not production evidence.",
+      "evidence": [
+        "references/scoring.md#illustrative-fixture"
+      ],
+      "findings": []
+    },
+    {
+      "id": "UCA-01",
+      "status": "FAIL",
+      "reason": "Illustrative command UseCase directly executes a repository write instead of delegating through a Service.",
+      "evidence": [
+        "references/scoring.md#illustrative-fixture"
+      ],
+      "findings": [
+        "EX-01"
+      ]
+    },
+    {
+      "id": "UCA-02",
+      "status": "PASS",
+      "reason": "Arithmetic fixture stipulates that command phases and outputs is satisfied; this is not production evidence.",
+      "evidence": [
+        "references/scoring.md#illustrative-fixture"
+      ],
+      "findings": []
+    },
+    {
+      "id": "UCA-03",
+      "status": "FAIL",
+      "reason": "Illustrative preparation phase omits the required five-line Query service comment block.",
+      "evidence": [
+        "references/scoring.md#illustrative-fixture"
+      ],
+      "findings": [
+        "EX-02"
+      ]
+    },
+    {
+      "id": "UCA-04",
+      "status": "PASS",
+      "reason": "Arithmetic fixture stipulates that dependency injection and ordering is satisfied; this is not production evidence.",
+      "evidence": [
+        "references/scoring.md#illustrative-fixture"
+      ],
+      "findings": []
+    },
+    {
+      "id": "UCA-05",
+      "status": "PASS",
+      "reason": "Arithmetic fixture stipulates that business-source traceability is satisfied; this is not production evidence.",
+      "evidence": [
+        "references/scoring.md#illustrative-fixture"
+      ],
+      "findings": []
+    },
+    {
+      "id": "COO-01",
+      "status": "PASS",
+      "reason": "Arithmetic fixture stipulates that coordination ownership is satisfied; this is not production evidence.",
+      "evidence": [
+        "references/scoring.md#illustrative-fixture"
+      ],
+      "findings": []
+    },
+    {
+      "id": "COO-02",
+      "status": "PASS",
+      "reason": "Arithmetic fixture stipulates that no infrastructure effects is satisfied; this is not production evidence.",
+      "evidence": [
+        "references/scoring.md#illustrative-fixture"
+      ],
+      "findings": []
+    },
+    {
+      "id": "SVC-01",
+      "status": "PASS",
+      "reason": "Arithmetic fixture stipulates that queries and guards is satisfied; this is not production evidence.",
+      "evidence": [
+        "references/scoring.md#illustrative-fixture"
+      ],
+      "findings": []
+    },
+    {
+      "id": "SVC-02",
+      "status": "PASS",
+      "reason": "Arithmetic fixture stipulates that create/update delegation is satisfied; this is not production evidence.",
+      "evidence": [
+        "references/scoring.md#illustrative-fixture"
+      ],
+      "findings": []
+    },
+    {
+      "id": "SVC-03",
+      "status": "PASS",
+      "reason": "Arithmetic fixture stipulates that persistence execution is satisfied; this is not production evidence.",
+      "evidence": [
+        "references/scoring.md#illustrative-fixture"
+      ],
+      "findings": []
+    },
+    {
+      "id": "SVC-04",
+      "status": "PASS",
+      "reason": "Arithmetic fixture stipulates that narrow injected dependencies is satisfied; this is not production evidence.",
+      "evidence": [
+        "references/scoring.md#illustrative-fixture"
+      ],
+      "findings": []
+    },
+    {
+      "id": "DOM-01",
+      "status": "PASS",
+      "reason": "Arithmetic fixture stipulates that construction and identity is satisfied; this is not production evidence.",
+      "evidence": [
+        "references/scoring.md#illustrative-fixture"
+      ],
+      "findings": []
+    },
+    {
+      "id": "DOM-02",
+      "status": "PASS",
+      "reason": "Arithmetic fixture stipulates that behavior and immutability is satisfied; this is not production evidence.",
+      "evidence": [
+        "references/scoring.md#illustrative-fixture"
+      ],
+      "findings": []
+    },
+    {
+      "id": "DOM-03",
+      "status": "PASS",
+      "reason": "Arithmetic fixture stipulates that collection ownership is satisfied; this is not production evidence.",
+      "evidence": [
+        "references/scoring.md#illustrative-fixture"
+      ],
+      "findings": []
+    },
+    {
+      "id": "DOM-04",
+      "status": "PASS",
+      "reason": "Arithmetic fixture stipulates that domain and contextual errors is satisfied; this is not production evidence.",
+      "evidence": [
+        "references/scoring.md#illustrative-fixture"
+      ],
+      "findings": []
+    },
+    {
+      "id": "DOM-05",
+      "status": "PASS",
+      "reason": "Arithmetic fixture stipulates that value and type invariants is satisfied; this is not production evidence.",
+      "evidence": [
+        "references/scoring.md#illustrative-fixture"
+      ],
+      "findings": []
+    },
+    {
+      "id": "IRP-01",
+      "status": "PASS",
+      "reason": "Arithmetic fixture stipulates that capability segregation is satisfied; this is not production evidence.",
+      "evidence": [
+        "references/scoring.md#illustrative-fixture"
+      ],
+      "findings": []
+    },
+    {
+      "id": "IRP-02",
+      "status": "PASS",
+      "reason": "Arithmetic fixture stipulates that framework independence is satisfied; this is not production evidence.",
+      "evidence": [
+        "references/scoring.md#illustrative-fixture"
+      ],
+      "findings": []
+    },
+    {
+      "id": "DBR-01",
+      "status": "PASS",
+      "reason": "Arithmetic fixture stipulates that orm ownership is satisfied; this is not production evidence.",
+      "evidence": [
+        "references/scoring.md#illustrative-fixture"
+      ],
+      "findings": []
+    },
+    {
+      "id": "DBR-02",
+      "status": "PASS",
+      "reason": "Arithmetic fixture stipulates that database/domain mapping is satisfied; this is not production evidence.",
+      "evidence": [
+        "references/scoring.md#illustrative-fixture"
+      ],
+      "findings": []
+    },
+    {
+      "id": "DBR-03",
+      "status": "PASS",
+      "reason": "Arithmetic fixture stipulates that absence and database errors is satisfied; this is not production evidence.",
+      "evidence": [
+        "references/scoring.md#illustrative-fixture"
+      ],
+      "findings": []
+    },
+    {
+      "id": "DBR-04",
+      "status": "PASS",
+      "reason": "Arithmetic fixture stipulates that transaction-bound injection is satisfied; this is not production evidence.",
+      "evidence": [
+        "references/scoring.md#illustrative-fixture"
+      ],
+      "findings": []
+    },
+    {
+      "id": "APR-01",
+      "status": "PASS",
+      "reason": "Arithmetic fixture stipulates that private client and configuration is satisfied; this is not production evidence.",
+      "evidence": [
+        "references/scoring.md#illustrative-fixture"
+      ],
+      "findings": []
+    },
+    {
+      "id": "APR-02",
+      "status": "PASS",
+      "reason": "Arithmetic fixture stipulates that provider/domain mapping is satisfied; this is not production evidence.",
+      "evidence": [
+        "references/scoring.md#illustrative-fixture"
+      ],
+      "findings": []
+    },
+    {
+      "id": "APR-03",
+      "status": "PASS",
+      "reason": "Arithmetic fixture stipulates that upstream failures and timeouts is satisfied; this is not production evidence.",
+      "evidence": [
+        "references/scoring.md#illustrative-fixture"
+      ],
+      "findings": []
+    },
+    {
+      "id": "APR-04",
+      "status": "PASS",
+      "reason": "Arithmetic fixture stipulates that retry and idempotency contract is satisfied; this is not production evidence.",
+      "evidence": [
+        "references/scoring.md#illustrative-fixture"
+      ],
+      "findings": []
+    },
+    {
+      "id": "INT-01",
+      "status": "PASS",
+      "reason": "Arithmetic fixture stipulates that money and rounding is satisfied; this is not production evidence.",
+      "evidence": [
+        "references/scoring.md#illustrative-fixture"
+      ],
+      "findings": []
+    },
+    {
+      "id": "INT-02",
+      "status": "PASS",
+      "reason": "Arithmetic fixture stipulates that concurrency and atomicity is satisfied; this is not production evidence.",
+      "evidence": [
+        "references/scoring.md#illustrative-fixture"
+      ],
+      "findings": []
+    },
+    {
+      "id": "INT-03",
+      "status": "PASS",
+      "reason": "Arithmetic fixture stipulates that external effects and actual transaction lifetime is satisfied; this is not production evidence.",
+      "evidence": [
+        "references/scoring.md#illustrative-fixture"
+      ],
+      "findings": []
+    },
+    {
+      "id": "SEC-01",
+      "status": "PASS",
+      "reason": "Arithmetic fixture stipulates that authentication and ownership is satisfied; this is not production evidence.",
+      "evidence": [
+        "references/scoring.md#illustrative-fixture"
+      ],
+      "findings": []
+    },
+    {
+      "id": "SEC-02",
+      "status": "PASS",
+      "reason": "Arithmetic fixture stipulates that secret and pii redaction is satisfied; this is not production evidence.",
+      "evidence": [
+        "references/scoring.md#illustrative-fixture"
+      ],
+      "findings": []
+    },
+    {
+      "id": "SEC-03",
+      "status": "PASS",
+      "reason": "Arithmetic fixture stipulates that security input and output boundaries is satisfied; this is not production evidence.",
+      "evidence": [
+        "references/scoring.md#illustrative-fixture"
+      ],
+      "findings": []
+    },
+    {
+      "id": "TST-01",
+      "status": "PASS",
+      "reason": "Arithmetic fixture stipulates that meaningful tests and observed checks is satisfied; this is not production evidence.",
+      "evidence": [
+        "references/scoring.md#illustrative-fixture"
+      ],
+      "findings": []
+    },
+    {
+      "id": "TST-02",
+      "status": "PASS",
+      "reason": "Arithmetic fixture stipulates that types and imports is satisfied; this is not production evidence.",
+      "evidence": [
+        "references/scoring.md#illustrative-fixture"
+      ],
+      "findings": []
+    },
+    {
+      "id": "TST-03",
+      "status": "PASS",
+      "reason": "Arithmetic fixture stipulates that naming and focused change is satisfied; this is not production evidence.",
+      "evidence": [
+        "references/scoring.md#illustrative-fixture"
+      ],
+      "findings": []
+    }
+  ],
+  "findings": [
+    {
+      "id": "EX-01",
+      "severity": "P1",
+      "criterion": "UCA-01",
+      "rules": [
+        "ECBS-C1"
+      ],
+      "location": "illustrative fixture: command UseCase repository write",
+      "summary": "UseCase directly performs a material financial write across the required Service boundary."
+    },
+    {
+      "id": "EX-02",
+      "severity": "P3",
+      "criterion": "UCA-03",
+      "rules": [
+        "ECBS-C4"
+      ],
+      "location": "illustrative fixture: preparation phase comment",
+      "summary": "Required exact phase comment block is absent; the stipulated impact is documentation consistency only."
+    }
+  ]
+}

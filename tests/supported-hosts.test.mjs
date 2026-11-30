@@ -21,6 +21,7 @@ function fixture(t) {
     mkdirSync(join(path, '..'), { recursive: true });
     writeFileSync(path, contents);
   }
+  write(join(home, '.agents/secrets.env'), 'MCP_ENABLED_SERVERS=audit\n');
   for (const name of ['npm', 'context-mode', 'codex']) {
     write(join(bin, name), '#!/bin/sh\n' + (name === 'npm' ? 'exit 1\n' : 'exit 0\n'));
   }
@@ -101,6 +102,7 @@ test('doctor detects policy drift in every distributed host and ignores retired 
   const policy = '# canonical fixture policy\n';
   f.write(join(f.home, '.agents/rules/AGENTS.md'), policy);
   f.write(join(f.home, '.agents/mcp/servers.json'), '{"servers":{}}');
+  f.write(join(f.home, '.agents/secrets.env'), 'MCP_ENABLED_SERVERS=\n');
   const directories = ['.codex', 'codex profile', '.config/opencode', '.gemini/config',
     '.gemini/antigravity-cli', '.gemini/antigravity-ide', '.gemini/antigravity'];
   for (const dir of directories) f.write(join(f.home, dir, 'AGENTS.md'), policy);
