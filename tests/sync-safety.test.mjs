@@ -764,3 +764,65 @@ test('AGY plugin deployment saves pre-existing hook before overwrite', t => {
   assert.equal(f.run('sync-hooks.mjs').status,0);assert.ok(JSON.parse(readFileSync(hook)).personal);
   assert.ok(readdirSync(join(f.home,'.gemini/config/plugins/context-mode')).some(n=>n.startsWith('hooks.json.bak.')));
 });
+
+test('MCP sync preserves requires, Node, and ~/.local/bin directories in PATH across AGY, OpenCode, and Codex', t => {
+  const f = fixture(t, ['AGY', 'CODEX', 'OPENCODE']);
+  const extraBin = join(f.home, 'extra-tools');
+  const localBin = join(f.home, '.local/bin');
+  mkdirSync(extraBin, { recursive: true });
+  mkdirSync(localBin, { recursive: true });
+  f.write(join(extraBin, 'dep-helper'), '#!/bin/sh\nexit 0\n');
+  f.write(join(localBin, 'local-helper'), '#!/bin/sh\nexit 0\n');
+  f.write(join(f.home, '.config/Antigravity IDE/User/mcp.json'), '{"mcpServers":{}}\n');
+  f.write(join(f.bin, 'codex'), `#!${process.execPath}
+const fs = require('node:fs'), path = require('node:path');
+const file = path.join(process.env.CODEX_HOME, 'config.toml');
+const args = process.argv.slice(2);
+if (args[0] === 'mcp' && args[1] === 'add') {
+  const name = args[2];
+  const sep = args.indexOf('--');
+  const cmd = args[sep + 1];
+  let envLines = '';
+  for (let i = 3; i < sep; i++) {
+    if (args[i] === '--env') {
+      const [k, ...v] = args[++i].split('=');
+      envLines += k + ' = ' + JSON.stringify(v.join('=')) + '\\n';
+    }
+  }
+  const prev = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
+  fs.writeFileSync(file, prev + '\\n[mcp_servers.' + name + ']\\ncommand = ' + JSON.stringify(cmd) + '\\n[mcp_servers.' + name + '.env]\\n' + envLines);
+}
+`);
+  spawnSync('chmod', ['+x', join(extraBin, 'dep-helper'), join(localBin, 'local-helper'), join(f.bin, 'codex')]);
+  f.env.PATH = `${extraBin}:${localBin}:${f.env.PATH}`;
+  f.write(join(f.home, '.agents/mcp/servers.json'), {
+    servers: {
+      wrapper: { command: ['sh', '-c', 'true'], requires: ['sh', 'dep-helper'] },
+      localcmd: { command: ['local-helper'] },
+    },
+  });
+  f.write(join(f.home, '.agents/secrets.env'), 'MCP_ENABLED_SERVERS=wrapper,localcmd\n');
+
+  const r = f.run('sync-mcp.mjs');
+  assert.equal(r.status, 0, r.stderr);
+
+  const nodeDir = join(process.execPath, '..');
+  const agy = JSON.parse(readFileSync(join(f.home, '.gemini/config/mcp_config.json'), 'utf8'));
+  const agyPath = agy.mcpServers.wrapper.env.PATH.split(':');
+  assert.ok(agyPath.includes(extraBin), agy.mcpServers.wrapper.env.PATH);
+  assert.ok(agyPath.includes(localBin), agy.mcpServers.wrapper.env.PATH);
+  assert.ok(agyPath.includes(nodeDir), agy.mcpServers.wrapper.env.PATH);
+
+  const ideUser = JSON.parse(readFileSync(join(f.home, '.config/Antigravity IDE/User/mcp.json'), 'utf8'));
+  assert.equal(ideUser.mcpServers.localcmd.command, join(localBin, 'local-helper'));
+  assert.ok(ideUser.mcpServers.wrapper.env.PATH.split(':').includes(extraBin));
+
+  const oc = JSON.parse(readFileSync(join(f.home, '.config/opencode/opencode.json'), 'utf8'));
+  assert.equal(oc.mcp.servers.localcmd.command[0], join(localBin, 'local-helper'));
+  assert.ok(oc.mcp.servers.wrapper.environment.PATH.split(':').includes(extraBin));
+  assert.ok(oc.mcp.servers.wrapper.environment.PATH.split(':').includes(nodeDir));
+
+  const codexToml = readFileSync(join(f.profile, 'config.toml'), 'utf8');
+  assert.match(codexToml, /\[mcp_servers\.wrapper\.env\][\s\S]*PATH = "/);
+  assert.ok(codexToml.includes(extraBin), codexToml);
+});

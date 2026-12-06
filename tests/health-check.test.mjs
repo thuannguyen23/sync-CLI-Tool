@@ -102,3 +102,30 @@ test('health actually connects to HTTP MCP with session header, initialized noti
  let initialized=false,listed=false,deleted=false;const server=createServer(async(req,res)=>{if(req.method==='DELETE'){deleted=true;res.writeHead(200);res.end();return;}let body='';for await(const d of req)body+=d;const m=JSON.parse(body);res.setHeader('Content-Type','application/json');if(m.method==='initialize'){res.setHeader('Mcp-Session-Id','fixture-session');res.end(JSON.stringify({jsonrpc:'2.0',id:m.id,result:{protocolVersion:'2025-03-26',capabilities:{tools:{}},serverInfo:{name:'http-fixture',version:'1'}}}));}else{assert.equal(req.headers['mcp-session-id'],'fixture-session');if(m.method==='notifications/initialized'){initialized=true;res.writeHead(202);res.end();}else{listed=true;assert.ok(initialized);res.end(JSON.stringify({jsonrpc:'2.0',id:m.id,result:{tools:[]}}));}}});await new Promise(r=>server.listen(0,'127.0.0.1',r));t.after(()=>server.close());
  const f=fixture(t,'');f.catalog.servers.fixture={url:`http://127.0.0.1:${server.address().port}/mcp`};writeFileSync(join(f.home,'.agents/mcp/servers.json'),JSON.stringify(f.catalog));const r=await f.run();assert.equal(r.status,0,r.err);assert.ok(listed);assert.ok(deleted);
 });
+
+test('health --host agy runs the synced host MCP config with its own configured PATH', async t => {
+ const f = fixture(t, '');
+ const toolBin = join(f.home, 'custom-bin');
+ mkdirSync(toolBin, { recursive: true });
+ const helper = join(toolBin, 'my-helper');
+ writeFileSync(helper, `#!${process.execPath}\nconst rl=require('readline').createInterface({input:process.stdin});rl.on('line',l=>{const m=JSON.parse(l);if(m.method==='initialize')console.log(JSON.stringify({jsonrpc:'2.0',id:m.id,result:{protocolVersion:'2025-03-26',capabilities:{tools:{}},serverInfo:{name:'host-fixture',version:'1'}}}));else if(m.method==='tools/list')console.log(JSON.stringify({jsonrpc:'2.0',id:m.id,result:{tools:[{name:'ok_tool'}]}}));});`, { mode: 0o755 });
+ const wrapper = join(f.home, 'wrap.sh');
+ writeFileSync(wrapper, '#!/bin/sh\nexec my-helper\n', { mode: 0o755 });
+ writeFileSync(join(f.home, '.agents/mcp/servers.json'), JSON.stringify({ servers: { github: { command: ['/bin/sh', wrapper] } } }));
+ writeFileSync(join(f.home, '.agents/secrets.env'), 'MCP_ENABLED_SERVERS=github\n');
+ const agyDir = join(f.home, '.gemini/config');
+ mkdirSync(agyDir, { recursive: true });
+ writeFileSync(join(agyDir, 'mcp_config.json'), JSON.stringify({
+  mcpServers: { github: { command: '/bin/sh', args: [wrapper], env: { PATH: '/usr/bin:/bin' } } },
+ }));
+ const bad = await f.run(['--host', 'agy']);
+ assert.equal(bad.status, 1);
+ assert.equal(JSON.parse(bad.out).results[0].status, 'ERROR');
+
+ writeFileSync(join(agyDir, 'mcp_config.json'), JSON.stringify({
+  mcpServers: { github: { command: '/bin/sh', args: [wrapper], env: { PATH: `${toolBin}:/usr/bin:/bin` } } },
+ }));
+ const good = await f.run(['--host', 'agy']);
+ assert.equal(good.status, 0, good.out + good.err);
+ assert.deepEqual(JSON.parse(good.out).results[0].tools, ['ok_tool']);
+});

@@ -15,7 +15,7 @@ import { dirname, join } from "node:path";
 import { homedir } from "node:os";
 
 import { backupFile, codexHome, openCodeConfigPath, readConfig } from './config-utils.mjs';
-import { enabledMcpServers, isMcpSelected, loadSecrets, prepareServer } from './mcp-runtime.mjs';
+import { enabledMcpServers, isMcpSelected, loadSecrets, mergeMcpEnv, prepareServer, resolveBinary } from './mcp-runtime.mjs';
 
 const HOME = homedir();
 const AGENTS_DIR = join(HOME, ".agents");
@@ -104,11 +104,14 @@ try {
 
 // ─── Resolve binary absolute path ────────────────────────────────────────────
 function resolveBin(cmd) {
-  try {
-    return execFileSync("which", ["--", cmd], { encoding: "utf8", stdio: "pipe" }).trim();
-  } catch {
-    return null; // not found
-  }
+  return resolveBinary(cmd);
+}
+
+function interpolateEnv(serverEnv) {
+  if (!serverEnv) return {};
+  return Object.fromEntries(
+    Object.entries(serverEnv).map(([k, v]) => [k, interpolate(v)]),
+  );
 }
 
 function checkRequires(serverName, requires = []) {
@@ -149,18 +152,7 @@ function buildAgy() {
     checkRequires(name, server.requires);
     const [cmd, ...args] = server.command.map(interpolate);
     const resolvedCmd = resolveBin(cmd) ?? cmd;
-    const binDir = resolvedCmd.includes("/") ? dirname(resolvedCmd) : null;
-
-    const env = {};
-    // Inject PATH so nvm-managed node/npx is resolvable inside the tool
-    if (binDir) {
-      env.PATH = `${binDir}:/usr/local/bin:/usr/bin:/bin`;
-    }
-    if (server.env) {
-      for (const [k, v] of Object.entries(server.env)) {
-        env[k] = interpolate(v);
-      }
-    }
+    const env = mergeMcpEnv(interpolateEnv(server.env), resolvedCmd, server.requires, HOME);
 
     mcpServers[name] = {
       $typeName: "exa.cascade_plugins_pb.CascadePluginCommandTemplate",
@@ -194,16 +186,13 @@ function buildAgyIdeUser() {
       continue;
     }
     const [cmd, ...args] = server.command.map(interpolate);
+    const resolvedCmd = resolveBin(cmd) ?? cmd;
     const entryArgs =
       name === "codegraph" && !args.includes("${workspaceFolder}")
         ? [...args, "--path", "${workspaceFolder}"]
         : args;
-    const entry = { command: cmd, args: entryArgs };
-    if (server.env && Object.keys(server.env).length > 0) {
-      entry.env = Object.fromEntries(
-        Object.entries(server.env).map(([k, v]) => [k, interpolate(v)]),
-      );
-    }
+    const env = mergeMcpEnv(interpolateEnv(server.env), resolvedCmd, server.requires, HOME);
+    const entry = { command: resolvedCmd, args: entryArgs, ...(Object.keys(env).length > 0 ? { env } : {}) };
     mcpServers[name] = entry;
   }
   return { mcpServers };
@@ -240,15 +229,16 @@ function buildOpenCode() {
       };
       continue;
     }
+    const [cmd, ...args] = server.command.map((p) => interpolate(p));
+    const resolvedCmd = resolveBin(cmd) ?? cmd;
     const entry = {
       type: "local",
-      command: server.command.map((p) => interpolate(p)),
+      command: [resolvedCmd, ...args],
       enabled: true,
     };
-    if (server.env && Object.keys(server.env).length > 0) {
-      entry.environment = Object.fromEntries(
-        Object.entries(server.env).map(([k, v]) => [k, interpolate(v)]),
-      );
+    const environment = mergeMcpEnv(interpolateEnv(server.env), resolvedCmd, server.requires, HOME);
+    if (Object.keys(environment).length > 0) {
+      entry.environment = environment;
     }
     mcpServers[name] = entry;
   }
@@ -322,12 +312,15 @@ async function syncCodex() {
     const resolvedCmd = resolveBin(cmd) ?? cmd;
     const cliArgs = ["mcp", "add", name];
     const replacements = [];
-    if (server.env) {
-      for (const [k, v] of Object.entries(server.env)) {
-        const marker = `sync-cli-env-${randomUUID()}`;
-        replacements.push([marker, interpolate(v)]);
-        cliArgs.push("--env", `${k}=${marker}`);
+    const envEntries = mergeMcpEnv(interpolateEnv(server.env), resolvedCmd, server.requires, HOME);
+    for (const [k, v] of Object.entries(envEntries)) {
+      if (k === "PATH" && !server.env?.PATH) {
+        cliArgs.push("--env", `PATH=${v}`);
+        continue;
       }
+      const marker = `sync-cli-env-${randomUUID()}`;
+      replacements.push([marker, v]);
+      cliArgs.push("--env", `${k}=${marker}`);
     }
     cliArgs.push("--");
     cliArgs.push(resolvedCmd, ...args);

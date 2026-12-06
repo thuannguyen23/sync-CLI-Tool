@@ -1,20 +1,23 @@
 #!/usr/bin/env node
 import { spawn } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { homedir } from 'node:os';
+import { codexHome, openCodeConfigPath, readConfig } from './config-utils.mjs';
 import { enabledMcpServers,isMcpSelected,loadSecrets,prepareServer,publicError } from './mcp-runtime.mjs';
 const args=process.argv.slice(2),json=args.includes('--json'),mysql=args.includes('--mysql');
 const opencode=args.includes('--opencode');
-let timeout=opencode?60000:8000,selected,model;
+const HOSTS=['agy','agy-cli','agy-ide','agy-app','opencode','codex'];
+let timeout=opencode?60000:8000,selected,model,host;
 for(let i=0;i<args.length;i++) {
   if(args[i]==='--timeout-ms')timeout=Number(args[++i]);
   else if(args[i]==='--server')selected=args[++i];
+  else if(args[i]==='--host'){host=args[++i];if(!HOSTS.includes(host))throw new Error(`Unknown host: ${host}`);}
   else if(args[i]==='--model'){model=args[++i];if(!model||!/^[^\s/]+\/\S+$/.test(model))throw new Error('model must be provider/model');}
   else if(!['--json','--mysql','--opencode'].includes(args[i]))throw new Error(`Unknown health option: ${args[i]}`);
 }
 if(!Number.isInteger(timeout)||timeout<50||timeout>60000)throw new Error('timeout-ms must be between 50 and 60000');
-if(opencode&&(selected||mysql)||model&&!opencode)throw new Error('Use --opencode separately from MCP checks; --model requires --opencode');
+if(opencode&&(selected||mysql||host)||model&&!opencode)throw new Error('Use --opencode separately from MCP checks; --model requires --opencode');
 
 // This check is opt-in: it calls the selected model and creates an archived
 // session. A private server allows timeout/retry cleanup without interrupting
@@ -68,9 +71,10 @@ function rpcResult(message) {
   return message.result;
 }
 
-function stdioTransport(config) {
+function stdioTransport(config, hostMode = false) {
   const [cmd,...args]=config.command;
-  const child=spawn(cmd,args,{env:{...process.env,...config.env},stdio:['pipe','pipe','pipe'],detached:process.platform!=='win32'});
+  const baseEnv = hostMode ? { ...process.env, PATH: '/usr/local/bin:/usr/bin:/bin' } : process.env;
+  const child=spawn(cmd,args,{env:{...baseEnv,...config.env},stdio:['pipe','pipe','pipe'],detached:process.platform!=='win32'});
   let buffer='',failure;const pending=new Map();
   function fail(error){failure=error;for(const p of pending.values()){clearTimeout(p.timer);p.reject(error);}pending.clear();}
   child.on('error',fail);child.on('exit',()=>fail(new Error('MCP exited')));child.stdin.on('error',fail);child.stderr.on('data',()=>{});
@@ -110,12 +114,62 @@ function httpTransport(config) {
     }
   };
 }
+function parseCodexServers(file) {
+  if(!existsSync(file))return {};
+  const entries={};let current=null,inEnv=false;
+  for(const raw of readFileSync(file,'utf8').split('\n')){
+    const line=raw.trim();if(!line||line.startsWith('#'))continue;
+    const h=line.match(/^\[mcp_servers\.(?:"([^"]+)"|([^\].\s]+))(\.env)?\]$/);
+    if(h){current=h[1]??h[2];inEnv=Boolean(h[3]);entries[current]||={env:{}};continue;}
+    if(line.startsWith('[')){current=null;inEnv=false;continue;}
+    if(!current)continue;
+    const eq=line.indexOf('=');if(eq<0)continue;
+    const key=line.slice(0,eq).trim(),rawVal=line.slice(eq+1).trim();
+    let val;try{val=JSON.parse(rawVal);}catch{continue;}
+    if(inEnv)entries[current].env[key]=String(val);
+    else if(key==='command')entries[current].command=val;
+    else if(key==='args'&&Array.isArray(val))entries[current].args=val;
+    else if(key==='url')entries[current].url=val;
+  }
+  return entries;
+}
+function loadHostEntry(targetHost,name) {
+  const home=homedir();
+  const agyMap={agy:'config','agy-cli':'antigravity-cli','agy-ide':'antigravity-ide','agy-app':'antigravity'};
+  if(agyMap[targetHost]){
+    const file=join(home,'.gemini',agyMap[targetHost],'mcp_config.json');
+    if(!existsSync(file))return null;
+    const entry=readConfig(file).mcpServers?.[name];
+    if(!entry)return null;
+    if(entry.url||entry.serverUrl)return {url:entry.url??entry.serverUrl,headers:entry.headers};
+    return {command:[entry.command,...(entry.args||[])],env:entry.env||{}};
+  }
+  if(targetHost==='opencode'){
+    const file=openCodeConfigPath();if(!existsSync(file))return null;
+    const cfg=readConfig(file),entry=(cfg.mcp?.servers??cfg.mcp)?.[name];
+    if(!entry)return null;
+    if(entry.url)return {url:entry.url,headers:entry.headers};
+    return {command:entry.command,env:entry.environment||{}};
+  }
+  if(targetHost==='codex'){
+    const entry=parseCodexServers(join(codexHome(),'config.toml'))[name];
+    if(!entry)return null;
+    if(entry.url)return {url:entry.url};
+    return {command:[entry.command,...(entry.args||[])],env:entry.env||{}};
+  }
+  return null;
+}
 async function check(name,server,secrets){
   const ready=prepareServer(server,secrets);if(ready.status!=='READY')return {name,status:ready.status,detail:ready.detail};
-  const config=ready.config;if(config.transport==='sse')return {name,status:'UNVERIFIED',detail:'Legacy SSE transport requires a compatible client; not tested'};
+  let config=ready.config;
+  if(host){
+    config=loadHostEntry(host,name);
+    if(!config)return {name,status:'ERROR',detail:`Server not registered in ${host} configuration`};
+  }
+  if(config.transport==='sse')return {name,status:'UNVERIFIED',detail:'Legacy SSE transport requires a compatible client; not tested'};
   let transport;
   try{
-    transport=config.url?httpTransport(config):stdioTransport(config);let id=0;
+    transport=config.url?httpTransport(config):stdioTransport(config,Boolean(host));let id=0;
     const call=(method,params)=>transport.send({jsonrpc:'2.0',id:++id,method,...(params?{params}:{})});
     const init=await call('initialize',{protocolVersion:'2025-03-26',capabilities:{},clientInfo:{name:'sync-cli-health',version:'1'}});
     if(!init?.serverInfo||!init?.capabilities?.tools||!['2024-11-05','2025-03-26','2025-06-18','2025-11-25'].includes(init.protocolVersion))throw new Error('Invalid MCP initialize');

@@ -10,7 +10,7 @@ import {
 } from 'node:fs';
 import { homedir } from 'node:os';
 import { basename, isAbsolute, join, resolve } from 'node:path';
-import { enabledMcpServers, isMcpSelected, loadSecrets, prepareServer } from './mcp-runtime.mjs';
+import { enabledMcpServers, isMcpSelected, loadSecrets, prepareServer, resolveBinary } from './mcp-runtime.mjs';
 import { openCodeConfigPath, readConfig } from './config-utils.mjs';
 import { agentPaths } from './agent-paths.mjs';
 
@@ -98,6 +98,101 @@ function inspectMcp() {
     } else {
       report('ERROR', `MCP ${name}`, 'Expected an HTTP URL or a non-empty command array');
     }
+  }
+
+  inspectHostMcps(servers, secrets, enabled);
+}
+
+function parseCodexTomlMcp(source) {
+  const entries = {};
+  let current = null;
+  let inEnv = false;
+  for (const rawLine of source.split('\n')) {
+    const line = rawLine.trim();
+    if (!line || line.startsWith('#')) continue;
+    const header = line.match(/^\[mcp_servers\.(?:"([^"]+)"|([^\].\s]+))(\.env)?\]$/);
+    if (header) {
+      current = header[1] ?? header[2];
+      inEnv = Boolean(header[3]);
+      entries[current] ||= {};
+      continue;
+    }
+    if (line.startsWith('[')) {
+      current = null;
+      inEnv = false;
+      continue;
+    }
+    if (!current) continue;
+    const kv = line.match(/^(command|PATH)\s*=\s*"((?:\\.|[^"\\])*)"/);
+    if (!kv) continue;
+    try {
+      const value = JSON.parse(`"${kv[2]}"`);
+      if (!inEnv && kv[1] === 'command') entries[current].command = value;
+      else if (inEnv && kv[1] === 'PATH') entries[current].PATH = value;
+    } catch { /* ignore unparseable scalar */ }
+  }
+  return entries;
+}
+
+function inspectHostMcps(servers, secrets, enabled) {
+  const isReadyStdio = (name) => {
+    const server = servers[name];
+    return Boolean(
+      server &&
+      isMcpSelected(name, server, enabled) &&
+      Array.isArray(server.command) &&
+      prepareServer(server, secrets).status === 'READY',
+    );
+  };
+
+  const inspectEntries = (hostLabel, entries, getCommand, getPath) => {
+    for (const [name, entry] of Object.entries(entries || {})) {
+      if (!isReadyStdio(name)) continue;
+      const cmd = getCommand(entry);
+      const pathEnv = getPath(entry) ?? process.env.PATH;
+      if (typeof cmd !== 'string' || !cmd.trim()) {
+        report('ERROR', `${hostLabel} MCP ${name}`, 'Missing command in host configuration');
+        continue;
+      }
+      if (!resolveBinary(cmd, pathEnv)) {
+        report('ERROR', `${hostLabel} MCP ${name}`, `Command not found in configured PATH: ${cmd}`);
+      }
+      for (const req of servers[name].requires ?? []) {
+        if (!resolveBinary(req, pathEnv)) {
+          report('ERROR', `${hostLabel} MCP ${name}`, `Required binary '${req}' not found in configured PATH`);
+        }
+      }
+    }
+  };
+
+  const agyTargets = [
+    ['AGY Global', join(home, '.gemini', 'config', 'mcp_config.json')],
+    ['AGY CLI', join(home, '.gemini', 'antigravity-cli', 'mcp_config.json')],
+    ['AGY IDE', join(home, '.gemini', 'antigravity-ide', 'mcp_config.json')],
+    ['AGY App', join(home, '.gemini', 'antigravity', 'mcp_config.json')],
+    ['AGY IDE User', join(home, '.config', 'Antigravity IDE', 'User', 'mcp.json')],
+  ];
+  const presentAgy = agyTargets.filter(([, file]) => existsSync(file));
+  if (presentAgy.length > 0 && !existsSync(agyTargets[0][1])) {
+    report('ERROR', 'AGY Global MCP config', `Missing ${agyTargets[0][1]} (required by agy CLI/ACP) while other AGY MCP configs exist`);
+  }
+  for (const [label, file] of presentAgy) {
+    const cfg = readObject(file, `${label} MCP config`);
+    if (cfg) inspectEntries(label, cfg.mcpServers, (e) => e?.command, (e) => e?.env?.PATH);
+  }
+
+  try {
+    const ocFile = openCodeConfigPath();
+    if (existsSync(ocFile)) {
+      const oc = readConfig(ocFile);
+      inspectEntries('OpenCode', oc.mcp?.servers ?? oc.mcp, (e) => e?.command?.[0], (e) => e?.environment?.PATH);
+    }
+  } catch { /* reported by inspectOpenCode */ }
+
+  const codexFile = join(codexDir, 'config.toml');
+  if (existsSync(codexFile)) {
+    const entries = parseCodexTomlMcp(readFileSync(codexFile, 'utf8'));
+    inspectEntries('Codex', entries, (e) => e?.command, (e) => e?.PATH);
   }
 }
 

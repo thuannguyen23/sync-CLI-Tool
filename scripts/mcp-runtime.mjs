@@ -1,7 +1,65 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { accessSync, constants, existsSync, readFileSync, statSync } from 'node:fs';
 import { homedir } from 'node:os';
-import { join } from 'node:path';
+import { delimiter, dirname, isAbsolute, join } from 'node:path';
 import { parseEnv } from 'node:util';
+
+const SYSTEM_BIN_DIRS = new Set(['/usr/local/bin', '/usr/bin', '/bin']);
+
+function isExecutableFile(filePath) {
+  try {
+    if (!statSync(filePath).isFile()) return false;
+    accessSync(filePath, constants.X_OK);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Resolve a command name against a PATH string; preserve already-absolute paths. */
+export function resolveBinary(cmd, pathValue = process.env.PATH) {
+  if (typeof cmd !== 'string' || !cmd) return null;
+  if (isAbsolute(cmd)) return isExecutableFile(cmd) ? cmd : null;
+  for (const dir of String(pathValue ?? '').split(delimiter).filter(Boolean)) {
+    const candidate = join(dir, cmd);
+    if (isExecutableFile(candidate)) return candidate;
+  }
+  return null;
+}
+
+/** Build an MCP runtime PATH that preserves command, requires, Node, and ~/.local/bin dirs. */
+export function buildMcpPath(resolvedCmd, requires = [], home = homedir(), currentPath = process.env.PATH) {
+  const userDirs = [];
+  const sysDirs = [];
+  const add = (dir) => {
+    if (!dir) return;
+    const target = SYSTEM_BIN_DIRS.has(dir) ? sysDirs : userDirs;
+    if (!target.includes(dir)) target.push(dir);
+  };
+
+  if (typeof resolvedCmd === 'string' && resolvedCmd.includes('/')) {
+    add(dirname(resolvedCmd));
+  }
+  for (const req of requires ?? []) {
+    const bin = resolveBinary(req, currentPath);
+    if (bin) add(dirname(bin));
+  }
+  add(dirname(process.execPath));
+  if (home) add(join(home, '.local', 'bin'));
+  for (const dir of SYSTEM_BIN_DIRS) add(dir);
+
+  return [...userDirs, ...sysDirs].join(delimiter);
+}
+
+/** Merge server env with a resolved PATH, preserving any explicit PATH entries first. */
+export function mergeMcpEnv(baseEnv = {}, resolvedCmd, requires = [], home = homedir(), currentPath = process.env.PATH) {
+  const computed = buildMcpPath(resolvedCmd, requires, home, currentPath);
+  const env = { ...baseEnv };
+  const merged = [env.PATH, computed]
+    .filter(Boolean)
+    .flatMap((value) => String(value).split(delimiter).filter(Boolean));
+  env.PATH = [...new Set(merged)].join(delimiter);
+  return env;
+}
 export function loadSecrets(file) {
   if (!existsSync(file)) return {};
   return Object.fromEntries(Object.entries(parseEnv(readFileSync(file, 'utf8')))

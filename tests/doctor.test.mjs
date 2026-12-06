@@ -216,3 +216,34 @@ test('doctor validates AGY plugin JSON files statically when present', t => {
   writeFileSync(join(dir,'hooks.json'),JSON.stringify({'context-mode':{PreToolUse:[]}}));
   r=f.run();assert.equal(r.status,0,r.stderr);assert.match(r.stdout,/\[UNVERIFIED\] Antigravity context-mode/);
 });
+
+test('doctor reports missing required binaries in synced host MCP PATH and missing AGY Global config', t => {
+  const f = fixture(t);
+  const localBin = join(f.home, '.local/bin');
+  mkdirSync(localBin, { recursive: true });
+  writeFileSync(join(localBin, 'gh'), '#!/bin/sh\nexit 0\n', { mode: 0o755 });
+  writeFileSync(join(f.mcp, 'servers.json'), JSON.stringify({
+    servers: { github: { command: ['sh', '/tmp/stub.sh'], requires: ['sh', 'gh'] } },
+  }));
+  writeFileSync(join(f.home, '.agents/secrets.env'), 'MCP_ENABLED_SERVERS=github\n');
+
+  const ideDir = join(f.home, '.gemini/antigravity-ide');
+  mkdirSync(ideDir, { recursive: true });
+  writeFileSync(join(ideDir, 'mcp_config.json'), JSON.stringify({
+    mcpServers: {
+      github: { command: '/bin/sh', args: ['/tmp/stub.sh'], env: { PATH: '/usr/bin:/bin' } },
+    },
+  }));
+  let r = f.run();
+  assert.equal(r.status, 1);
+  assert.match(r.stdout, /\[ERROR\] AGY IDE MCP github:.*gh/);
+  assert.match(r.stdout, /\[ERROR\] AGY Global MCP config:.*mcp_config\.json/);
+
+  const globalDir = join(f.home, '.gemini/config');
+  mkdirSync(globalDir, { recursive: true });
+  const validEntry = { command: '/bin/sh', args: ['/tmp/stub.sh'], env: { PATH: `${localBin}:/usr/bin:/bin` } };
+  writeFileSync(join(globalDir, 'mcp_config.json'), JSON.stringify({ mcpServers: { github: validEntry } }));
+  writeFileSync(join(ideDir, 'mcp_config.json'), JSON.stringify({ mcpServers: { github: validEntry } }));
+  r = f.run();
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+});
