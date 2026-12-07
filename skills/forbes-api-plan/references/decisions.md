@@ -1,8 +1,17 @@
 # Scoped applicability and unresolved source conflicts
 
+## Contents
+
+- Status policy
+- Scoped reconciliations
+- Unresolved or qualified conflicts
+- Retained decision aliases
+- Practical meaning for plans and reviews
+
+
 ## Status policy
 
-A scoped reconciliation is valid only when the statements govern observably different responsibilities. It is not a declaration that the newest file, the historical skill, or an observed code pattern wins. If two applicable statements still require incompatible behavior, show both source locators and make the affected outcome UNKNOWN / an unresolved question. Do not award a silent pass or impose an invented penalty. Keep unrelated legacy code separate from introduced/modified findings.
+A scoped reconciliation is valid only when the statements govern observably different responsibilities. It is not a declaration that the newest file, the historical skill, or an observed code pattern wins. If two applicable statements still require incompatible behavior, show both source locators and make the affected outcome UNKNOWN / an unresolved question. Do not silently pass a conflict or invent a violation. Keep unrelated legacy code separate from introduced/modified findings.
 
 The table retains the exact source disagreements. Broad guideline language does not override an explicit exception in its own stated scope. Repeating a source claim about authority is not proof that the user designated it authoritative. No extra ADR, hook, approval registry, or workflow is required by this document.
 
@@ -25,7 +34,7 @@ The table retains the exact source disagreements. Broad guideline language does 
 | DEC-TESTING | Layer delegates an algorithm to Domain | Test delegation/guards at Service and the algorithm at Domain; no duplicate suite, no untested responsibilities. |
 | DEC-ENUMS | Numeric/persisted/API values already deployed | Key order/format rules do not authorize renumbering or changing stored values. |
 | DEC-DATES | Source helper name differs from actual export | Reuse real date behavior; source responsibility label does not prove a path. |
-| DEC-PROJECT | Explicit Forbes skill with a concrete source target | Confirm Forbes identity; another project returns SCOPE_MISMATCH without scoring or implementation tables. There is no cross-project profile selector. |
+| DEC-PROJECT | Explicit Forbes skill with a concrete source target | Confirm Forbes identity; another project returns SCOPE_MISMATCH without substantive review or implementation tables. There is no cross-project profile selector. |
 | DEC-REVISION | Forbes source differs from the bundled snapshot | Reopen actual root/ref, contracts and lockfile; never combine different revisions into fictional reuse. |
 | DEC-INTERNAL-PORT | An interface belongs entirely to adapter internals | Infrastructure fields in IDelegator are not automatically Domain-port leakage; follow actual inward consumers. |
 | DEC-MAPPER-DIRECTION | DB read/write, API response/request/status, HTTP/mail | Apply the source/target contract, not a universal Props-only output; retain incremental API response rule. |
@@ -37,7 +46,7 @@ The table retains the exact source disagreements. Broad guideline language does 
 | ID | Conflict | Safe treatment before an affected review/implementation |
 |---|---|---|
 | CFX-01 | Workbook `Rules!E11` bans Coordinator; archive C' and Review-Rule134–147 permit pure cross-domain coordinator. | Keep both. Ask which applicable convention governs if adding one is material; do not infer priority from date/title. |
-| CFX-02 | Archive UseCase C1 strict service chain versus rulebook R045 direct-adapter exception. | Do not silently grant bypass. Resolve applicability before scoring that precise boundary. |
+| CFX-02 | Archive UseCase C1 strict service chain versus rulebook R045 direct-adapter exception. | Do not silently grant bypass. Resolve applicability before judging that precise boundary. |
 | CFX-03 | UseCase MDC36 says validate all input; Controller Joi + Factory validation + QueryService guards allocate validation elsewhere. | Distinguish ensuring prerequisites from reimplementing each validation. Exact owner unresolved if a task demands both. |
 | CFX-04 | Service MDC13–14 demands defensive checks every time; archive D5 forbids repeated UpdateService validation. | Preserve construction/input guards and concurrency constraints; repeated same precondition is a conflict, not automatic double requirement. |
 | CFX-05 | Service D1 bans calling a domain selection; Review-Rule allows one named post-fetch operation. | Keep algorithm in Domain; distinguish simple named delegation from hidden FIFO/calculation pipeline (Coding Rules PR941). Do not claim old wording is superseded. |
@@ -69,7 +78,7 @@ The table retains the exact source disagreements. Broad guideline language does 
 | CFX-31 | HALF_UP versus all round-down versus business-specific choice. | Material rounding question blocks a confident result until its business contract is known. |
 | CFX-32 | Source formula names plus/multiply vs add/times, constant path variants, dateHelper vs datetimeHelper. | Verify exact exports/paths in target commit; examples are schematic until checked. |
 | CFX-33 | F5 prose three-line vs six-line route block. | Retain displayed six-line form and mention textual discrepancy. |
-| CFX-34 | Original archive 99 versus split refs: strengthened exact comments/alignment, missing GroupB, different numeric rules. | Preserve meaningful clauses with exact original entry; don't treat archive as one consistent scoring model. |
+| CFX-34 | Original archive 99 versus split refs: strengthened exact comments/alignment, missing GroupB, different numeric rules. | Preserve meaningful clauses with exact original entry; do not import historical numeric assessment policies. |
 | CFX-35 | Workbook inferred file paths/import ordering and mandatory claims based only on overview. | Keep inference label. `Rules!E16`, `E20`, `E47`; Coding sheet E2–E4 cannot establish owner approval. |
 | CFX-36 | Integration recipe mock auth/Joi and dummy unauthorized router versus index claiming full auth/rollback. | Actual test behavior decides; a source label or test filename is not coverage evidence. |
 | CFX-37 | Workflow proposes hooks/CI/spec JSON/signoff; new skills requested do not authorize that infrastructure. | Retain as workflow source only; do not install gates or demand invented sign-off. |
@@ -100,4 +109,4 @@ These names existed in the previous skill and remain searchable. They refer to t
 
 ## Practical meaning for plans and reviews
 
-A plan must name a material unresolved contract before presenting it as implementable. A review may still conclude on independent, sufficiently evidenced criteria while an affected criterion remains unknown. Exact paths, helper symbols, schema/cardinality, rounding, provider retry semantics, role/ownership requirements and return contracts cannot be fabricated from a schematic example.
+A plan must name a material unresolved contract before presenting it as implementable. A review may still conclude on independent, sufficiently evidenced rules while an affected rule remains unknown. Exact paths, helper symbols, schema/cardinality, rounding, provider retry semantics, role/ownership requirements and return contracts cannot be fabricated from a schematic example.

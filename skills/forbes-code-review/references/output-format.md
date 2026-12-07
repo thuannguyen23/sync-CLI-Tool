@@ -1,60 +1,59 @@
-# Review output contract
+# Review report contract
 
-Answer in the user's language. Use tables for parallel detail and show each affected feature/layer cluster.
+Answer in the user's language. Preserve exact identifiers and source locators.
 
-## 1. Verdict and score
+## 1. Verdict and scope
 
 ```text
-Verdict: PASS / NEEDS_CHANGES / FAIL / INCONCLUSIVE
-Wrong project: SCOPE_MISMATCH; stop before the scoring ledger
-Scope: repository + base/head or snapshot + feature
-Score: N/100 (final) OR INCONCLUSIVE — assessed-criteria interval L–U/100
-Evidence: verified P points, exempt N points, unknown U points
-Coverage: X/Y in-scope files semantically reviewed; structural-only/range-only files and missing dependencies disclosed
-Profile: Forbes + archive root + persistence/provider families + locked schema refs
+Result: COMPLIANT / NON_COMPLIANT / INCONCLUSIVE
+Eligibility: eligible within the declared scope / not eligible / not established
+Scope: repository + ref or snapshot/root + feature/layer boundaries
+Rule coverage: total canonical rules; PASS / FAIL / NA / UNKNOWN counts
+Code coverage: fully read / in-scope files; incomplete dependencies disclosed
+Validation: actual rule_gate.py result, or manual check + NOT_RUN reason
 ```
 
-The partial interval is NOT a whole-PR score. A proven blocker can yield FAIL while the numeric assessment remains INCONCLUSIVE.
+Any proven applicable violation means NON_COMPLIANT, regardless of severity. Disclose unknowns alongside that result; do not let an incomplete review hide known violations. With no proved violation but material missing evidence, use INCONCLUSIVE. INVALID is a malformed/stale ledger to repair, never a compliance claim. An explicitly wrong target returns SCOPE_MISMATCH with identity evidence instead of a substantive assessment.
 
-## 2. Layer summary
+## 2. Layer and file coverage
 
-| Layer / group | Files reviewed / in scope | Verified | Exempt | Lost | Unknown | Result |
-|---|---|---:|---:|---:|---:|---|
-| Every fixed group | actual counts | | | | | PASS / FAIL / NA / UNKNOWN |
-
-Keep Controller, UseCase, Service, Domain, IRepository, Repository/Table/Database, Delegator and API Repository identifiable. Show cross-cutting groups separately. Show explicit Table/Database/Firestore Collection subrows under the DBRepository group and selection/branch-contract rows under the Delegator group; retain mapping-direction and supporting-layer coverage when present. Do not merge their missing evidence into a generic Repository PASS or invent new score weights.
-
-## 3. File coverage
-
-| Feature cluster | Layer | Exact file + symbol | Changed/context/snapshot | Read depth / trace | Rules checked | Status / finding IDs |
+| Layer | Fully reviewed / in-scope files | PASS | FAIL | NA | UNKNOWN | Findings / remaining evidence |
 |---|---|---|---|---|---|---|
 
-For nontrivial persistence/provider paths also show the actual chain:
+Show Controller, UseCase, Service, Domain/VO, ports, Repository/Mapper, Table/Database/Collection, Delegator and provider distinctly when present. Counts describe coverage, not a grade. Include the individual file inventory and exact rule mapping; do not hide unreviewed files behind a directory total.
 
-| Operation / branch | Public port contract | Adapter / Delegator | Table / Collection / client | Mapper → Factory / identity | Result / absence | Effects / transaction owner | Exact source locators |
-|---|---|---|---|---|---|---|---|
-
-Keep each provider branch visible. Distinguish observed existing contracts from normative findings; no full-file approval from a valid isolated method.
-
-## 4. Findings by feature and layer
-
-| ID | Severity | Path:lines / symbol | Rule + source | Demonstrated violation and impact | Required correction | Criterion / deduction |
+| Feature | Layer | Exact file + symbol | Scope role | Read depth / trace | Rule IDs | State / findings |
 |---|---|---|---|---|---|---|
 
-Give before/after TypeScript examples for nontrivial layer/contract corrections, labeled schematic if not verified code. Show one deduction per criterion; further findings say “included in criterion deduction.”
+For nontrivial infrastructure/provider paths, include the actual call chain with each branch, public versus private return types, mapping/identity/validation owner, real DB handle and commit/effect boundary.
 
-## 5. Spec and verification coverage
+## 3. Findings by layer
 
-| Requirement | Source locator | Path(s) / behavior | Evidence | Status |
-|---|---|---|---|---|
-
-| Check | Exact command or inspected evidence | Ref | Outcome | Limit |
-|---|---|---|---|---|
-| Actual check | actual command only | head | PASSED / FAILED / NOT_RUN / UNAVAILABLE | what remains unknown |
-
-## 6. Blockers / questions
-
-| ID | Type | Missing/conflicting fact | Evidence | Effect on result | Exact question |
+| ID | Severity | Location + source ref | Rule IDs + source clauses | Demonstrated violation / impact | Smallest correction |
 |---|---|---|---|---|---|
 
-Finish with concrete remediation in the relevant layer. Merge, deploy and external messages require separate authorization. A review does not guarantee production correctness.
+Group related locations in one root-cause finding. Keep separate rule ledger rows for every violated rule. Explain origin and whether the behavior is in scope. Put unrelated legacy suggestions in notes, never an invented failure. Preserve exact source formatting requirements as findings when applicable.
+
+## 4. Complete rule ledger
+
+| Canonical ID | Layer / card | Status | Exact evidence | NA/UNKNOWN reason or finding IDs |
+|---|---|---|---|---|
+
+Account for **every** ID exactly once. Keep the full ledger in the report appendix or an available task artifact; a count, selection of failures or 'all other rules pass' is insufficient. An available file must follow the environment's artifact-saving rules. Do not claim a file exists or is saved without verification.
+
+## 5. Requirements and checks
+
+| Requirement | Source / accepted status | Behavior + paths | Evidence | Status |
+|---|---|---|---|---|
+
+| Check | Actual command / inspection | Target ref | Result | Limit / why necessary |
+|---|---|---|---|---|
+
+Use PASSED/FAILED only for observed execution, NOT_RUN/UNAVAILABLE for unperformed checks. Code inspection is identified separately. Copy no status from a historical pattern or Specs dashboard.
+
+## 6. Remaining questions and remediation
+
+| ID | Missing/conflicting fact | Source evidence | Affected rule/requirement | Exact needed answer |
+|---|---|---|---|---|
+
+Name only material unresolved questions after using available evidence. Optional governance artifacts need no request. Finish with the concrete correction order and the declared scope of the result; no automatic merge/deploy/production claim.

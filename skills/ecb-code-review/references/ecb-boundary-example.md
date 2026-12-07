@@ -33,4 +33,4 @@ In this observed flow, recharge after DB write promises is still inside the encl
 
 ## 4. Turn evidence into the requested output
 
-A review maps a demonstrated root cause to one fixed criterion with source/rule evidence; material unknowns prevent a final score. A plan needs the actual spec, zero material blockers, the 16-column main table, linked actual infrastructure trace, full file manifest and all six Remarks labels. This observational example alone supplies none of those missing business decisions.
+A review links each demonstrated root cause to every violated canonical rule with source evidence. Any applicable violation prevents compliance; material unknowns prevent an eligible conclusion. A plan still needs the actual spec, resolved material blockers, the main table, linked infrastructure trace, file manifest and six Remarks labels. This observational example supplies no missing business decisions.

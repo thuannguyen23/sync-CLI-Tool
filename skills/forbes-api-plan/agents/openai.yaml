@@ -1,9 +1,8 @@
 interface:
   display_name: Forbes API Plan
-  short_description: Turn Forbes specs into precise API and infrastructure tables
-  default_prompt: Use $forbes-api-plan to resolve blockers in this Forbes spec, then
-    create API tables and infrastructure traces with exact paths, contracts, rules
-    and pattern evidence.
+  short_description: Plan Forbes APIs with complete rule and source coverage
+  default_prompt: Use $forbes-api-plan to plan this feature by layer from the supplied
+    spec and source, resolving material blockers and accounting for every rule.
   icon_small: assets/icon.svg
   icon_large: assets/icon.svg
 policy:

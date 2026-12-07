@@ -1,5 +1,20 @@
 # ECB archive profile — observed architecture and contracts
 
+## Contents
+
+- Source identity and coverage
+- Dependency identity and aliases
+- Role and naming map
+- Return contracts: read port, implementation and caller
+- Connected chain A: root top-up
+- Connected chain B: AIFT provider query and composite read
+- Coordinator roles and limits
+- Variant differences that change reuse
+- Additional bounded patterns and counterexamples
+- Other role-specific contract evidence
+- Applying this evidence to review and planning
+
+
 After verifying [ECB scope](project-scope.md), use this profile to locate verified patterns, identify legacy exceptions and plan the next bounded source read. It does not replace normative rule cards, establish the authoritative implementation target, or approve whole files.
 
 ## Source identity and coverage

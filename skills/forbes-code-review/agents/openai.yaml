@@ -1,9 +1,8 @@
 interface:
   display_name: Forbes Code Review
-  short_description: Strict Forbes layer review with absolute 100-point scoring
-  default_prompt: Use $forbes-code-review to review this Forbes change by layer, including
-    Tables and every relevant Delegator branch, with evidence and fixed 100-point
-    scoring.
+  short_description: Review Forbes layers with strict evidence-based rule checks
+  default_prompt: Use $forbes-code-review to review this source by layer, account
+    for every rule, and report compliance with exact evidence.
   icon_small: assets/icon.svg
   icon_large: assets/icon.svg
 policy:

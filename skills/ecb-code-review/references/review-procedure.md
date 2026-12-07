@@ -1,56 +1,43 @@
-# Review by feature cluster and layer
+# Review by feature and layer
 
-## Contents
+## 1. Establish the exact scope
 
-1. Scope and intake
-2. Coverage inventory
-3. Layer passes
-4. Findings and checks
-5. Completion
+Read the request, relevant supplied specs and applicable project instructions. Verify ECB identity, actual source root, base/head or snapshot, runtime families and locked schema dependencies using project-scope.md. Return SCOPE_MISMATCH for an explicitly different target. Inspect accessible identity evidence before asking a missing-scope question.
 
-## 1. Scope and intake
+For a PR, retrieve every paginated changed-file entry and necessary full files; truncated hunks are insufficient. A ZIP without a diff is a snapshot, not evidence of changed files. Do not infer change history from timestamps. Preserve unrelated user work. Keep snippet-only conclusions bounded.
 
-Read the request, relevant supplied specs, applicable project instructions and full changed-file inventory. Record base/head. For a PR, retrieve all paginated changed-file entries and necessary full files, not only truncated hunks. Preserve unrelated local work.
+Extract local requirements RQ-01 etc. with source locators and observable outcomes. Preserve accepted versus draft status and official identifiers exactly. Source format does not determine authority.
 
-Verify ECB identity and select its root using project-scope.md; return SCOPE_MISMATCH before substantive review/scoring for a different backend. Record actual runtime mechanisms and dependency refs. Use snapshot mode for a ZIP without VCS/diff unless a changed-file manifest is provided. Never infer changed files from timestamps. Use snippet mode for partial code and avoid whole-PR readiness claims.
+## 2. Read all rules and inventory every affected file
 
-Extract requirements RQ-01, RQ-02, etc. with exact locators and observable outcomes. These are report-local keys, not official task IDs. Identify authorization, money, retries, state transitions, concurrency and provider contracts as applicable.
+Follow coverage-protocol.md before drawing a conclusion. Read **every canonical rule card**, including source/conflict notes, and initialize the complete ledger. For each rule determine its actual applicability after reading, not from a layer-name guess.
 
-## 2. Coverage inventory
+| Cluster | Actual layer | Exact file + symbols | Changed/context/snapshot | Applicable rules | Read depth / trace | State |
+|---|---|---|---|---|---|---|
+| Feature | Verified responsibility | Exact source path | Proven scope role | Canonical IDs | FULL_READ / PARTIAL / UNAVAILABLE; tracing separately | REVIEWED / PARTIAL / UNAVAILABLE |
 
-Trace each affected endpoint/job/webhook through its calls. Find reusable methods using repository search and close siblings. Follow changed signatures into their callers and consumers.
+List every in-scope file individually, including necessary unchanged callers/contracts, tests and supporting boundaries. A directory, hash or search result is not semantic review. Trace changed signatures into all material consumers. Do not manufacture unused layers or files.
 
-| Cluster | Layer | Exact file | Symbols | Changed/context | Rules | Read depth | Review state |
-|---|---|---|---|---|---|---|---|
-| Feature | Actual responsibility | verified path | actual symbol | Changed/context/snapshot | applicable IDs | STRUCTURE_ONLY / FULL_READ / SELECTED_RANGES; traced/checked separately | REVIEWED / PARTIAL / UNAVAILABLE |
+## 3. Perform distinct layer and boundary passes
 
-List EVERY in-scope file. Directory-level entries do not count as file coverage. Include routing, DTO/validator, UseCase/Outputs, Coordinator, Services, Domain/Factory/Props/Format/Collection, ports, DB/API adapters/mappers, Prisma bootstrap/Firestore Collection and adapter-selection branches, request/mail mappers, auth/ID/mail/storage adapters, entrypoint wiring, schema/migration/config and tests when affected. Do not require a file for a layer the feature does not need.
+Review each feature through Controller/entrypoint, UseCase, actual coordination/strategy, Service, Domain/Factory/collection/VO, port, Repository, mapper and lower infrastructure as present. Keep Prisma/Firestore handles, pure Coordinators, adapter-selection and provider branches visible. Use infrastructure-boundaries.md and critical-checks.md as navigation back to canonical cards.
 
-Record locked shared-schema source coverage and local overrides when material. Do not claim a file fully reviewed from an inventory/hash/search; disclose unreviewed in-scope files and their effect on completeness.
+Trace validation → principal/ownership → queries/preparation → invariants/state transitions → persistence → actual commit → provider effects → response, including failures/replay/cancellation. Expand generics, inherited implementations, all reachable provider/environment branches, schema reexports, real connection/transaction handles and downstream return consumers. Classify I/O by actual effect, not method suffix.
 
-Review coupled files as a cluster (e.g. domain + factory + format + mapper), retaining per-file rows. Record downstream consumers of shared-contract changes.
+For each card, assess all applicable clauses across every mapped file. One failed clause makes FAIL; an unresolved material clause makes UNKNOWN unless another clause already fails. Justify NA with scope evidence. A passing representative method cannot certify another unread implementation.
 
-## 3. Layer passes
+Independent agents may cover disjoint feature clusters using the same ref and complete rule inventory. Consolidate their exact evidence and fill one ledger; do not substitute a vote or averaged result for missing coverage.
 
-For each applicable layer:
-1. Read its rule reference, exceptions and conflicts.
-2. Inspect every mapped file and record PASS / FAIL / NA / UNKNOWN with evidence.
-3. Check ownership, input/output and error contracts against adjacent layers.
-4. Identify current-code patterns and counterexamples for the exact responsibility.
-5. Close a file row only when all applicable checks are accounted for.
+## 4. Findings and verification
 
-Trace request validation → principal/ownership → preparation → domain invariant/state change → persistence → commit → external effects → response, including failure/replay/cancellation branches. Trace the full transaction callback, actual ECB Prisma/Firestore handles, each provider branch and return consumer; await/Promise.all alone does not commit. Apply infrastructure-boundaries.md and distinguish lower infrastructure return values from the Domain-port result.
+Record one finding per demonstrated root cause with every violated canonical rule, exact source/line/symbol, condition, impact, origin and smallest compliant correction. Preserve all affected locations. Separate introduced, exposed/relied-upon legacy, unrelated legacy and undetermined origin. Use examples only when they clarify the fix; label schematic code.
 
-Independent reviewers may handle bounded clusters at the same ref using the same rule pack. Consolidate evidence, never average scores. Serial passes are valid.
+Severity expresses impact: P0 immediate critical compromise/data loss; P1 material security/money/essential-behavior failure; P2 other proven correctness/architecture violation; P3 precise convention/documentation violation. **Any proven applicable violation prevents COMPLIANT, including P3.** Do not inflate severity to make a rule matter.
 
-## 4. Findings and checks
+Run appropriate existing targeted checks when necessary and feasible. Record actual command/ref/output. Missing tests, unrun tests, failed tests, irrelevant tests and planned tests are different. Read-only review does not authorize application changes, shared-data mutation, deployment or live provider actions. Inspect source without executing runtime entrypoints as a shortcut.
 
-Each finding supplies demonstrated condition, rule or CODE_DEFECT, location, trigger/impact, severity, primary scoring criterion, smallest compliant correction, and an example when useful.
+## 5. Complete and report
 
-P0: immediate critical compromise/data destruction. P1: material security/money correctness, unrecoverable external effect or essential broken behavior. P2: proven correctness/architecture violation. P3: precise convention/documentation violation. Strictness does not justify escalating cosmetic findings; any failed criterion prevents PASS.
+Fill every canonical rule row, requirement row, file row and necessary check. Validate the ledger using rule_gate.py; repair invalid structure and disclose all semantic/evidence limitations. Report NON_COMPLIANT for any proven violation even if other work remains; otherwise INCONCLUSIVE for material unknowns/incomplete scope; COMPLIANT only after complete evidence. No numeric grade or percentage is used.
 
-Missing tests and tests not run are distinct. Missing evidence does not prove failure. Run useful existing checks appropriate to access/scope; avoid deployment, shared-data changes and live provider calls. A read-only review does not create project code/tests. Record exact command/ref/outcome and limitations.
-
-## 5. Completion
-
-Use the output contract and fixed scorer. Account for every scoped file, support every failure, justify every exemption and disclose every unreviewed dependency. Tie the result to scope/ref. Material unresolved spec/rule/source questions prevent a final score; complete the useful review and state what would finish it.
+Follow output-format.md. Keep the full ledger available; a layer summary alone is incomplete. Missing optional Specs/ADR/BDD/C4 artifacts do not prevent a scoped conclusion. Production/merge approval is outside the review result.

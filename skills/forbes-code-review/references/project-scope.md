@@ -6,7 +6,7 @@ This bundle serves **Forbes Private Bank backend only**. Use it when the user ex
 
 Identify the repository/archive, source root, revision or file hashes, relevant local instructions, manifest/lockfile and entrypoints. The supplied reference is `forbes_private_bank_functions.zip`, root `functions/`, source `functions/src/`; inspect the actual task source again.
 
-If the supplied target is another backend project, return **SCOPE_MISMATCH** with the selected skill, observed target and evidence. Do not produce a review score or implementation table and do not load another project's profile. An operation named `TransferECBAccount` inside Forbes remains a Forbes operation: determine repository identity from the source, not a business noun or provider name. Missing identity evidence is a precise unresolved scope fact, not permission to assume a different project.
+If the supplied target is another backend project, return **SCOPE_MISMATCH** with the selected skill, observed target and evidence. Do not produce a substantive review or implementation table and do not load another project's profile. An operation named `TransferECBAccount` inside Forbes remains a Forbes operation: determine repository identity from the source, not a business noun or provider name. Missing identity evidence is a precise unresolved scope fact, not permission to assume a different project.
 
 Read [Forbes source profile](profile-forbes.md) for the inspected snapshot and [bounded patterns](codebase-patterns.md) for starting points. A different Forbes revision may change paths, signatures or effects; recheck them. Installed Prisma dependencies/schema do not establish operational Prisma use. The inspected runtime SQL family is MySQL2/Squel through Table/MySQLDatabase, with separate Firestore and provider families.
 
@@ -33,7 +33,7 @@ For changesets/plans, apply changed-code obligations to the affected responsibil
 | Mapper | Explicit DB read/write, API response/request/status, HTTP or mail direction; identify identity/validation owner |
 | Supporting boundary | Auth, DI factories/initializers, request/error/response, ID, storage, mail, cron and CLI when reached |
 
-The inspected Forbes snapshot has no named Coordinator family. Do not create one or treat effectful Services/Delegators as pure Coordinators. If the actual task contains a separate pure cross-domain application helper, apply the conditional [application coordination rules](rules-application-coordination.md) to that responsibility under the application/Domain criteria.
+The inspected Forbes snapshot has no named Coordinator family. Do not create one or treat effectful Services/Delegators as pure Coordinators. If the actual task contains a separate pure cross-domain application helper, apply the conditional [application coordination rules](rules-application-coordination.md) to that responsibility under the actual application/Domain rules.
 
 ## 4. Locked schemas and honest coverage
 
@@ -41,4 +41,4 @@ Follow material local type/schema reexports through the exact lockfile-resolved 
 
 Record structural inventory, full semantic reads, selected-range reads, cross-layer traces and executed checks separately. Hash-identical files may support a bounded repeated observation when equality is explicit; they are not extra independent reads or passing tests. The profile derives from a whole lexical structural scan of 2,321 application TypeScript files with deeper selected chains, including all identified Tables, repository/provider mappers and Delegator files. This is architecture evidence, not semantic/runtime approval of every file.
 
-For whole-project scope enumerate every in-scope file and disclose unread areas. A missing material source or incomplete agreed review scope prevents a final numeric score. For a plan, only a material unresolved design/spec/rule fact is a blocker; an unrelated unread file is a disclosed limit.
+For whole-project scope enumerate every in-scope file and disclose unread areas. A missing material source or incomplete agreed review scope prevents a compliance conclusion. For a plan, only a material unresolved design/spec/rule fact is a blocker; an unrelated unread file is a disclosed limit.

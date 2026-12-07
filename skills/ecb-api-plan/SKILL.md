@@ -1,76 +1,62 @@
 ---
 name: ecb-api-plan
-description: Use when the user explicitly selects ecb-api-plan to turn Europe Chartered Bank backend specs into REST API architecture tables, identify blockers, map reusable or new methods by ECB layer, and specify exact Prisma, Firestore, Coordinator or provider API paths with rule and pattern evidence.
+description: Use when the user explicitly selects ecb-api-plan to plan Europe Chartered Bank backend APIs from task text, spec.md, documents or source snapshots; resolve material blockers and produce exact layer/file/method tables with complete rule coverage and Prisma, Firestore, pure Coordinators and provider adapters contracts.
 ---
 
 # ECB API Plan
 
-Turn the user's actual specs into a reviewable implementation table grounded in the current codebase and applicable project rules. Work in two stages: resolve blockers, then produce the table. Answer in the user's language. Keep identifiers exact.
+Produce a source-grounded implementation plan, with READY only after material requirements and every applicable design rule are resolved. Plan only; do not change application code. Answer in the user's language and retain exact identifiers. Use only this selected project's self-contained bundle.
 
-This skill is independent: its rule references are bundled. Do not require a workflow, another skill, a registry, ADR, BDD files, hooks or implementation permission to perform read-only analysis.
+## Required startup
 
-## Stage 1 — Establish whether the feature can be planned
+1. Read [project scope](references/project-scope.md) and [profile](references/profile-ecb.md). Establish the target/root from evidence. An explicitly different project returns SCOPE_MISMATCH; do not switch skill or mix project patterns.
+2. Read [authority](references/authority.md), [source catalog](references/source-catalog.md), [scoped conflicts](references/decisions.md), [contract context](references/contract-context.md) and [coverage protocol](references/coverage-protocol.md).
+3. Run `scripts/rule_gate.py inventory` from the installed bundle and read **every canonical rule file below in full**, including each applicability, exception, evidence and source clause. Read the full [rule index](references/rule-index.md). Truncated output or title-only scanning is incomplete; read remaining chunks. Do not omit a rule because a layer seems absent.
+4. Initialize a task-local ledger with `scripts/rule_gate.py init --output /absolute/task/workspace/rule-ledger.json`; follow the coverage protocol. Record one status per canonical rule and every in-scope file. Use manual identical bookkeeping if execution is unavailable, disclosing it.
 
-Verify [ECB scope and source identity](references/project-scope.md), then read [ECB evidence](references/profile-ecb.md). This skill is explicitly selected for ECB only. A different implementation target returns SCOPE_MISMATCH with identity evidence, no implementation table and no change manifest; do not switch profiles or invoke another skill. Keep ECB ZIP roots separate and inspect actual persistence/provider and shared-schema contracts. Then read [planning procedure](references/planning-procedure.md), [source authority](references/authority.md), [blocker triage](references/spec-triage.md) and [rule decisions](references/decisions.md).
+## Execute
 
-1. Read every supplied relevant spec and linked attachment that is accessible. Record source/revision/range and business authority. Uploaded task/spec text can be primary authority; do not insist on one hosting service.
-2. Identify the actual target repository and ref/snapshot. Inspect its instructions, architecture, relevant call paths and close siblings. Discover actual paths before naming files.
-3. Extract requirements with source locators, contracts, states, permissions, side effects and error behavior. Keep missing facts separate from assumptions.
-4. Inventory existing classes/methods with exact signatures, types, paths, exported symbols and relevant code locations. Expand generic ports and follow actual Prisma/Firestore Collection, adapter-selection/provider branches, API clients/mappers and pinned schema reexports where material. Decide REUSE / MODIFY / NEW only after verifying behavior. Similar naming is not proof of reuse.
-5. Check each prospective design decision against applicable layer rules and the specific pattern being used. Read the rule files listed below. Existing code may violate a rule; use only its compliant responsibility.
-6. Resolve questions answerable from the sources/code yourself. Record material spec/rule/pattern/access conflicts as blockers, with evidence, impact and an exact customer question.
-7. Set readiness for the entire agreed feature scope. If any material blocker remains, return the BLOCKED output from [table contract](references/table-contract.md) and STOP before the REST API implementation table or a proposed change manifest. Existing-code inventory may be shown as analysis, clearly marked observational.
-8. If there are no blockers, or the user has supplied all necessary decisions, proceed immediately to Stage 2. No extra confirmation is needed. Recheck what changed after each clarification.
+1. Extract every supplied requirement with source locators and accepted/draft status. A task description or spec.md is valid authority; keep local RQ keys distinct from official IDs.
+2. Investigate actual source, signatures, callers, nearby compliant patterns, lower infrastructure and pinned schemas. Classify methods REUSE/MODIFY/NEW only after verification; label proposed paths.
+3. Read all canonical rule cards and complete the applicability ledger. Resolve what available source/code can answer. Record only material unresolved business/contract/architecture/access questions as blockers.
+4. With any material blocker, return BLOCKED and the precise question/evidence; withhold proposed implementation tables and change manifest for the agreed scope. Optional missing governance documents are not blockers. No extra permission is needed once the necessary decisions are known.
+5. Build the 16-column main API table, 9-column linked infrastructure trace, endpoint map, exact change manifest and requirement/verification mapping. Retain six Remarks labels: Spec, Pattern, Rule, Why, Contract, Depends. Put each necessary layer/branch at its actual path; do not invent layers.
+6. Assess the proposed design against every applicable clause, correcting violations before READY. Distinguish planned verification from executed evidence. Validate the complete ledger; if a material issue emerges, return the scope to BLOCKED.
+7. Deliver tables first, followed by concise decisions and the complete rule ledger/appendix. READY certifies only the plan's declared scope, not implementation or test completion.
 
-The gate is the unresolved facts, not a ceremonial approval step. A missing exact helper is not a blocker when a compliant new method can follow verified architecture. An unresolved business choice or architecture exception is a blocker; do not disguise it as a TODO/assumption in a READY table.
+## Complete layer reading map
 
-## Stage 2 — Produce the architecture tables
+The order below organizes inspection; it does not waive any card. Evaluate applicability only after reading. Canonical bodies have one owner; source aliases are lookup keys, not extra requirements.
 
-Read [table contract](references/table-contract.md) and [sheet reference](references/sheet-reference.md). Use [table template](assets/rest-api-plan-template.md); consult [examples](references/plan-examples.md) when a complete worked BLOCKED or READY model is useful.
-
-Produce:
-1. Source/ref/readiness header and endpoint-to-controller map.
-2. The main REST API table, keeping the sheet's method-to-service-to-repository trace, plus Step, Change and Exact path(s).
-3. A linked infrastructure/contract trace for every affected persistence/provider path, exposing lower-layer files, return shapes, mapping/validation and effect/commit boundaries.
-4. A deduplicated file-change manifest covering all necessary layers, types, mapping, wiring, configuration/schema and tests.
-5. Requirement-to-step and verification mapping.
-
-Lead with the tables. Keep explanatory prose limited to decisions, blockers and material caveats; put detailed discovery evidence in a concise appendix instead of repeating it across sections. A small feature may have one meaningful operation row.
-
-Every implementation row must identify its spec requirement, exact method contract, concrete target path, REUSE/MODIFY/NEW decision, applicable rule, and pattern evidence with file + symbol + line/section + ref and the reason it fits. Put the pattern, rule and reasoning in **Remarks**, not only in a separate essay.
-
-Separate prepare/domain work, persistence execution, commit and external effects. A DB Promise.all is not a transaction commit. Express actual dependencies; no artificial layers or methods merely to fill columns.
-
-Return only a plan. Do not implement, publish, change the source spreadsheet, create a PR, deploy, or message customers unless the user separately requests it.
-
-## Rules to load by affected responsibility
-
-| Responsibility | Reference |
+| Responsibility | Read completely |
 |---|---|
-| Overall dependency and source boundaries | [Architecture](references/rules-architecture.md), [rule index](references/rule-index.md), [source catalog](references/source-catalog.md) |
-| Route, input/output, DI, transactions | [Controller](references/rules-controller.md) |
-| Orchestration, two phases, Outputs and exact comments | [UseCase](references/rules-usecase.md) |
-| Cross-domain coordination | [Coordinator](references/rules-coordinator.md) |
-| Query/Create/Update/Delete/Upsert/Import, specialized and execute services | [Service](references/rules-service.md) |
-| Entity, Factory, Props/Format, Collection, policy, value types | [Domain](references/rules-domain.md), [ValueObject](references/rules-valueobject.md) |
-| IRepository, ECB Prisma/Firestore repository and mapping | [Repository](references/rules-repository.md) |
-| Prisma/Firestore Collection, adapter factory and supporting boundaries | [Infrastructure](references/infrastructure-boundaries.md) |
-| Provider client, API repository, ResponseMapper | [External API](references/rules-external-api.md) |
-| Money, transaction, idempotency, replay | [Financial](references/rules-financial.md), [Transaction](references/rules-transaction.md), [Webhook](references/rules-webhook.md) |
-| Security, coding and test plan | [Security](references/rules-security.md), [Coding](references/rules-coding.md), [Testing](references/rules-testing.md), [Observability](references/rules-observability.md) |
+| Architecture and dependency direction | [Architecture](references/rules-architecture.md) |
+| Controller, transport and entrypoint composition | [Controller](references/rules-controller.md) |
+| UseCase phases, exact comments and orchestration | [UseCase](references/rules-usecase.md) |
+| Pure cross-domain Coordinator | [Coordinator](references/rules-coordinator.md) |
+| Service responsibilities, queries, preparation and execution | [Service](references/rules-service.md) |
+| Entity, Factory, Props/Format, collection and Policy | [Domain](references/rules-domain.md) |
+| ValueObject and structured identity | [ValueObject](references/rules-valueobject.md) |
+| Domain ports, Repository and DB mapping | [Repository](references/rules-repository.md) |
+| API adapters, clients, request/response mapping and retries | [External API](references/rules-external-api.md) |
+| Financial correctness | [Financial](references/rules-financial.md) |
+| Transaction, concurrency and commit/effect boundaries | [Transaction](references/rules-transaction.md) |
+| Webhook authenticity, replay and state | [Webhook](references/rules-webhook.md) |
+| Authentication, authorization and exposure | [Security](references/rules-security.md) |
+| Exact coding, naming, comments, types and imports | [Coding](references/rules-coding.md) |
+| Tests and requirement verification | [Testing](references/rules-testing.md) |
+| Logs, jobs, alerts and alternate entrypoints | [Observability](references/rules-observability.md) |
 
-Consult [verified code patterns](references/codebase-patterns.md) as discovery hints; verify them again at the target ref. The provided cross-project spreadsheet is layout evidence only; its project-specific operations are not ECB business requirements.
+Also read [infrastructure passes](references/infrastructure-boundaries.md) and [critical checks](references/critical-checks.md); these route checks to canonical rules, not extra independent rule sets. Keep differing ECB source roots separate. Apply Prisma/Firestore-specific obligations only to the actual adapter; pure Coordinators cannot own infrastructure I/O.
 
-For an actual ECB Prisma/raw/Factory and enclosing-transaction walkthrough, read the [ECB boundary example](references/ecb-boundary-example.md). It is observational, not a feature specification.
+## Mode references and examples
 
-## Final checks
+[Planning procedure](references/planning-procedure.md), [blocker triage](references/spec-triage.md) and [table contract](references/table-contract.md) are mandatory. When building the output read the [sheet layout](references/sheet-reference.md) and [table template](assets/rest-api-plan-template.md); consult [plan examples](references/plan-examples.md) for worked outputs.
 
-- No open material blocker in a READY result.
-- All requirements mapped; no invented endpoint, status, permission, rounding policy, retry or official ID.
-- Every proposed path labeled NEW; every claimed existing method verified at the target ref.
-- Each method's parameter/return types, provider/subtype coverage, absence/error semantics and effects match its callers; no universal void/raw/Domain assumption.
-- Every lower infrastructure hop has a linked trace and exact path; ORM/SDK/client output is distinct from public-port output.
-- Every nontrivial row has specific Remarks with pattern, location, rule and reason.
-- Every planned change appears in the manifest; reused files are not counted as modified.
-- No unrelated migrations or new architecture to imitate legacy code.
-- Any unresolved issue discovered while building the table returns the whole affected scope to BLOCKED; withhold the implementation table until resolved.
+Use [pattern catalog](references/codebase-patterns.md) and the [ECB walkthrough](references/ecb-boundary-example.md) only for bounded discovery; reopen actual task source. Historical symbols, outcomes and package versions are not proof of current behavior or approval.
+
+## Completion condition
+
+Validate `rule-ledger.json` using `scripts/rule_gate.py validate`. Keep every rule accounted for, every necessary file/branch inspected, every exemption justified and every material conflict disclosed. Do not calculate points, percentages, weights or an acceptance threshold. READY requires a compliant proposed design and resolved material requirements; planned checks are still future work.
+
+The validator checks ledger completeness and consistency. It does not prove actual reading, source truth, code semantics or test execution. Never claim those from a green ledger alone. This skill works with standalone specs and offline snapshots; no Specs repository/ADR/BDD/C4/registry is inherently required.

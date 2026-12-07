@@ -1,6 +1,6 @@
 # ECB infrastructure and supporting-layer passes
 
-Read [ECB scope](project-scope.md), [repository rules](rules-repository.md), [API rules](rules-external-api.md) and the [ECB evidence profile](profile-ecb.md). These passes expose the actual ECB Prisma, Firestore and provider boundaries. They add no mandatory classes, new scoring points, customer requirements or approval process.
+Read [ECB scope](project-scope.md), [repository rules](rules-repository.md), [API rules](rules-external-api.md) and the [ECB evidence profile](profile-ecb.md). These passes expose the actual ECB Prisma, Firestore and provider boundaries. They add no mandatory classes, customer requirements or approval process.
 
 ## Contents
 
@@ -8,7 +8,7 @@ Read [ECB scope](project-scope.md), [repository rules](rules-repository.md), [AP
 2. Prisma and Firestore persistence
 3. Provider adapters and effect timing
 4. Return contracts and mapper direction
-5. Supporting responsibilities and scoring
+5. Canonical rule routing
 
 ## 1. Trace the complete operation
 
@@ -70,18 +70,18 @@ Record input → output, cardinality, null/undefined/empty/throw semantics, erro
 
 Observed direct-Domain mapping or provider envelope construction is evidence to assess, not blanket approval for new code. Preserve Mapper/Validate markers where those operations actually occur; never create fake stages to satisfy formatting.
 
-## 5. Supporting responsibilities and existing scoring criteria
+## 5. Canonical rule routing
 
-| Responsibility | Inspect | Primary scoring homes |
-|---|---|---|
-| DB adapter / Firestore Collection | Query scope, mapping, cardinality, absence/failure | DBR-01, DBR-02, DBR-03 |
-| Prisma/Firestore binding and composition | Intended client/atomic handle, lifecycle and ownership | CTR-03, DBR-04; atomicity INT-02 |
-| API adapter / selection factory | Provider coverage, identity, private client and effects | APR-01/APR-02; ordering INT-03; retry APR-04 |
-| Request/parameter mapper and route types | Shape, validation, allowed fields and mounts | CTR-02, SEC-03 |
-| Authentication / DI / ID adapters | Ownership, composition, ID semantics and atomic participation | CTR-03, SEC-01, DOM-05, INT-02 |
-| Mail / storage / notifications | Privacy, enqueue versus delivery, retries and commit timing | SEC-02/SEC-03, APR-03/APR-04, INT-03 |
-| Cron / webhook / CLI | Trigger, input trust, data scope, orchestration and effects | Relevant UCA/SEC/INT/TST; composition CTR-03 |
-| Locked shared schemas | Exact ref/exports/extensions and runtime validation | DOM-01/DOM-05, TST-02 |
-| Tests / migrations / config | Relevant behavior and observed results | TST-01 plus the demonstrated behavior criterion |
+These passes are an inspection procedure; the normative clauses live once in the linked cards. Use the single query/return matrix in **ECBS-E2**, not a second local standard. The preceding tables expose observed contract dimensions and conversion directions; they do not override that card.
 
-Choose one primary criterion per root cause; the alternatives above are not duplicate deductions. Keep the fixed 38-criterion, 100-point ECB rubric. Structural-only coverage of an affected file remains PARTIAL/UNKNOWN, not NA or a final score. These checks derive from the bundled rule cards and ECB source contracts, not newly invented customer requirements.
+| Responsibility | Canonical rule owners |
+|---|---|
+| Ports, DB query scope, cardinality, mapping and errors | rules-repository.md: ECBS-A10, ECBS-E1/E2/E4/E5, ECB-R075/R076 |
+| Client/connection binding, commit, concurrency and cleanup | ECBS-E3; rules-controller.md ECBS-F4/F8; rules-transaction.md S8, ECBS-G2 |
+| Provider/factory branches, response/request conversion, retry | rules-external-api.md ECBS-Ep1/Ep2/Ep3, OB-05-api, ECB-R082, API-RETRY |
+| Request types, routes, DI and response | rules-controller.md ECBS-F1/F2/F6/F7; rules-security.md S4/S7 |
+| Mail/storage/notification, cron/webhook/CLI | rules-observability.md; rules-webhook.md S6; transaction/API/security rules according to actual effects |
+| Shared schemas and actual Domain identity | rules-domain.md ECBS-A1/A4/A5; rules-valueobject.md |
+| Tests, migrations and runtime configuration | rules-testing.md; repository ECB-R077; actual runtime/provider rules |
+
+Record each lower-layer file and branch. A structural inventory without semantic reading stays PARTIAL/UNKNOWN, never NA or COMPLIANT. Group one root-cause finding while retaining every violated canonical rule. The actual project profile supplies observations, not authority to waive rules.

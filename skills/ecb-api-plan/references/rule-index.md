@@ -1,132 +1,163 @@
-# ECB rule index
+# ECB rule inventory
 
-## Reading and score mapping
+## Contents
 
-Load the relevant layer pack and its source/conflict notes. This index retains the former rule IDs and all 117 rulebook IDs, plus `GANO-R01`–`GANO-R38` for the curated compilation. Lookup/source aliases route evidence to a canonical comparison card; they do not assert that conflicting source clauses have identical meaning. The card retains the conflict and scope qualifications. Count demonstrated root causes, not source-ID occurrences. Each canonical card has one default primary review criterion. If evidence proves separate effects under different criteria, explain those separately; do not deduct repeatedly for multiple source aliases of one demonstrated root cause.
+- How to read this inventory
+- Layer inventory
+- Canonical rules
+- Source rulebook lookup
+- Source coverage
 
-The criterion column is metadata for the code-review rubric only. It contains no weights or scoring implementation and does not require implementation-planning users to calculate a score. Source status and applicability remain independent of the mapping.
 
-## Project and additional layer routing
+## How to read this inventory
 
-Start with [ECB scope](project-scope.md). Review actual Prisma/Firestore/client, adapter-selection, parameter/mail and supporting boundaries with [ECB infrastructure passes](infrastructure-boundaries.md), mapped to existing criteria. Canonical card IDs and 100-point weights remain fixed. Use the [ECB evidence profile](profile-ecb.md); current selected ECB source controls method existence and behavior.
+Read every canonical rule file in full once before reaching an eligibility conclusion. Inventory every ID below, including rules whose applicability must be checked. Determine applicability from the task's actual responsibility and scope after reading the complete card, including exceptions, source status and evidence. A title, alias or keyword match is not a substitute for reading the rule. Cross-layer references are required dependencies of the referring check. Do not mark an unread rule satisfied or exempt.
 
-## Canonical cards
+Record one outcome per canonical ID. Source aliases are lookup keys for the same comparison, not extra checks or duplicate findings. A single root cause can cite several relevant rules while appearing once as a finding. Every applicable confirmed violation prevents a passing conclusion; missing material evidence cannot establish compliance. Source-defined scope and genuine exceptions still apply.
 
-| Rule | Layer reference | Requirement | Default primary review criterion | Aliases |
-|---|---|---|---|---|
-| `ECB-R001` | [rules-architecture.md](rules-architecture.md) | Verify the closest relevant pattern | `UCA-05` | — |
-| `ECB-R002` | [rules-architecture.md](rules-architecture.md) | Separate source authority from source format | `UCA-05` | — |
-| `ECB-R003` | [rules-architecture.md](rules-architecture.md) | Implement the requested business scope | `TST-03` | `ECB-R004` |
-| `S1` | [rules-architecture.md](rules-architecture.md) | Enforce inward dependency direction | `IRP-02` | `ECBS-J5`, `UCA-005`, `GANO-R01` |
-| `ECBS-J1` | [rules-architecture.md](rules-architecture.md) | Keep one coherent responsibility | `TST-03` | `ECBS-J6`, `ECB-R006`, `ECB-R042`, `GANO-R03`, `GANO-R12` |
-| `ECBS-J2` | [rules-architecture.md](rules-architecture.md) | Use extension where a real variation exists | `TST-03` | — |
-| `ECBS-J3` | [rules-architecture.md](rules-architecture.md) | Preserve substitution contracts | `IRP-01` | — |
-| `ECBS-J4` | [rules-architecture.md](rules-architecture.md) | Inject the capabilities a service needs | `IRP-01` | — |
-| `ECBS-C1` | [rules-usecase.md](rules-usecase.md) | UseCase orchestrates; domain owners decide | `UCA-01` | `ECB-R028`, `ECB-R036`, `ECB-R045`, `GANO-R02`, `GANO-R10` |
-| `ECBS-C2` | [rules-usecase.md](rules-usecase.md) | Separate preparation and persistence | `UCA-02` | `OB-03-command`, `ECB-R007`, `ECB-R029`, `ECB-R030`, `ECB-R031`, `ECB-R032` |
-| `ECBS-C3` | [rules-usecase.md](rules-usecase.md) | Parallelize only independent operations | `UCA-04` | `ECB-R034` |
-| `ECBS-C4` | [rules-usecase.md](rules-usecase.md) | Use exact five-line phase JSDoc | `UCA-03` | `ECB-R037` |
-| `ECBS-C5` | [rules-usecase.md](rules-usecase.md) | Align injected fields, parameters and assignments | `UCA-04` | `ECB-R005` |
-| `ECBS-C6` | [rules-usecase.md](rules-usecase.md) | Execution comments and real transaction lifetime | `UCA-03` | — |
-| `ECB-R033` | [rules-usecase.md](rules-usecase.md) | Load relevant data in batches and keep domain names | `UCA-01` | `GANO-R33` |
-| `ECBS-Cp1` | [rules-coordinator.md](rules-coordinator.md) | Justify a pure cross-domain Coordinator | `COO-01` | `OB-03-coordinator`, `ECB-R035` |
-| `ECBS-Cp2` | [rules-coordinator.md](rules-coordinator.md) | Keep algorithms and infrastructure out | `COO-02` | — |
-| `ECBS-Cp3` | [rules-coordinator.md](rules-coordinator.md) | Name pure coordination by its result | `COO-01` | — |
-| `ECBS-D1` | [rules-service.md](rules-service.md) | Keep Services abstract and delegate domain behavior | `SVC-02` | `SVC-001` |
-| `OB-04-service` | [rules-service.md](rules-service.md) | QueryService owns one domain repository | `SVC-04` | `ECB-R038`, `ECB-R046` |
-| `ECBS-D2` | [rules-service.md](rules-service.md) | Keep query names, cardinality and outputs exact | `SVC-01` | `OB-04-returns`, `ECB-R010`, `ECB-R011`, `ECB-R012`, `ECB-R014` |
-| `ECBS-D3` | [rules-service.md](rules-service.md) | Match method parameters to their names | `SVC-01` | — |
-| `ECBS-D4` | [rules-service.md](rules-service.md) | Separate await and return without changing errors | `TST-02` | `ECB-R107` |
-| `ECBS-D5` | [rules-service.md](rules-service.md) | Establish preconditions once; retain concurrent guards | `SVC-01` | `ECB-R043`, `ECB-R044`, `GANO-R15` |
-| `ECBS-D6` | [rules-service.md](rules-service.md) | Name operation-conflict guarantees explicitly | `SVC-01` | — |
-| `ECB-R039` | [rules-service.md](rules-service.md) | Preparation delegates construction and transitions | `SVC-02` | `ECB-R040`, `ECB-R041` |
-| `SVC-EXEC` | [rules-service.md](rules-service.md) | Persistence methods honor the port contract | `SVC-03` | — |
-| `ECBS-A1` | [rules-domain.md](rules-domain.md) | Represent Entity identity and complete types | `DOM-01` | `DOM-001`, `ECB-R047`, `ECB-R048`, `ECB-R049`, `ECB-R056` |
-| `ECBS-A2` | [rules-domain.md](rules-domain.md) | Put static construction in Factory | `DOM-01` | — |
-| `ECBS-A3` | [rules-domain.md](rules-domain.md) | Own algorithms in the appropriate Domain | `DOM-02` | `DOM-012`, `ECB-R053`, `ECB-R055`, `ECB-R063`, `GANO-R06` |
-| `ECBS-A4` | [rules-domain.md](rules-domain.md) | Validate creation; distinguish existing-state behavior | `DOM-01` | `DOM-008`, `OB-02-factory`, `ECB-R061`, `GANO-R05` |
-| `ECBS-A5` | [rules-domain.md](rules-domain.md) | Keep complete, immutable, valid state | `DOM-02` | `DOM-009`, `OB-02-invariants`, `ECB-R050`, `ECB-R051`, `ECB-R059`, `ECB-R095`, `GANO-R14`, `GANO-R30` |
-| `OB-02-errors` | [rules-domain.md](rules-domain.md) | Separate contextual errors from invariant failures | `DOM-04` | `ECB-R066` |
-| `ECBS-A6` | [rules-domain.md](rules-domain.md) | Validate structured identifiers centrally | `DOM-05` | — |
-| `ECBS-A7` | [rules-domain.md](rules-domain.md) | Expose business predicates, not raw status decisions | `DOM-02` | `OB-02-predicates`, `GANO-R04`, `GANO-R16` |
-| `ECBS-A8` | [rules-domain.md](rules-domain.md) | Use first-class collections and semantic verbs | `DOM-03` | `OB-02-collections`, `ECB-R013`, `ECB-R058`, `ECB-R060`, `GANO-R07`, `GANO-R19`, `GANO-R32` |
-| `ECBS-A9` | [rules-domain.md](rules-domain.md) | Use one positive equality predicate | `DOM-02` | `GANO-R26` |
-| `ECBS-A10` | [rules-domain.md](rules-domain.md) | Keep repository ports segregated and documented | `IRP-01` | `ECB-R067`, `ECB-R073` |
-| `ECBS-A11` | [rules-domain.md](rules-domain.md) | Name transitions by their business event | `DOM-02` | — |
-| `ECBS-B1` | [rules-domain.md](rules-domain.md) | Keep predicate and assertion contracts distinct | `DOM-04` | — |
-| `ECB-R054` | [rules-domain.md](rules-domain.md) | Choose method syntax for real override behavior | `TST-02` | — |
-| `ECB-R062` | [rules-domain.md](rules-domain.md) | Use a composite only for its real domain behavior | `DOM-02` | — |
-| `ECBS-K1` | [rules-valueobject.md](rules-valueobject.md) | Model values without Entity identity | `DOM-05` | `ECB-R057` |
-| `ECBS-K2` | [rules-valueobject.md](rules-valueobject.md) | Preserve immutable value semantics | `DOM-05` | — |
-| `ECBS-K3` | [rules-valueobject.md](rules-valueobject.md) | Separate raw and formatted structured IDs | `DOM-05` | — |
-| `ECBS-K4` | [rules-valueobject.md](rules-valueobject.md) | Provide the structured-ID Factory contract | `DOM-05` | — |
-| `ECBS-E1` | [rules-repository.md](rules-repository.md) | Name and place DB adapters and mappers precisely | `DBR-02` | `OB-05-db`, `ECB-R069` |
-| `ECBS-E5` | [rules-repository.md](rules-repository.md) | Mark mapping and validation where they occur | `DBR-02` | `ECB-R070` |
-| `ECBS-E2` | [rules-repository.md](rules-repository.md) | Preserve query cardinality and write contracts | `IRP-01` | `ECB-R071`, `ECB-R072`, `GANO-R09`, `GANO-R18` |
-| `ECBS-E3` | [rules-repository.md](rules-repository.md) | Bind every repository to the intended client | `DBR-04` | — |
-| `ECBS-E4` | [rules-repository.md](rules-repository.md) | Repository translates and persists; Domain decides | `DBR-01` | `OB-05-general`, `ECB-R068`, `GANO-R08` |
-| `S2` | [rules-repository.md](rules-repository.md) | Keep DB and provider responsibilities explicit | `DBR-01` | — |
-| `ECB-R074` | [rules-repository.md](rules-repository.md) | Keep upsert meaning consistent across layers | `DBR-01` | `GANO-R17` |
-| `ECB-R075` | [rules-repository.md](rules-repository.md) | Specify batch and empty-input behavior | `DBR-01` | — |
-| `ECB-R076` | [rules-repository.md](rules-repository.md) | Keep absence distinct from failure | `DBR-03` | — |
-| `ECB-R077` | [rules-repository.md](rules-repository.md) | Preserve schema lifecycle and history | `DBR-01` | — |
-| `ECBS-Ep1` | [rules-external-api.md](rules-external-api.md) | Keep provider port, client and adapter separate | `APR-01` | `ECB-R078` |
-| `ECBS-Ep2` | [rules-external-api.md](rules-external-api.md) | Keep the client private and configuration explicit | `APR-01` | `ECB-R079`, `ECB-R083`, `ECB-R086` |
-| `ECBS-Ep3` | [rules-external-api.md](rules-external-api.md) | Do not leak provider representations | `APR-02` | `ECB-R080`, `ECB-R081` |
-| `OB-05-api` | [rules-external-api.md](rules-external-api.md) | Map provider response to Props; own identity in Repository | `APR-02` | — |
-| `S10` | [rules-external-api.md](rules-external-api.md) | Make provider failures explicit and recoverable | `APR-03` | `ECB-R084` |
-| `OB-06-errors` | [rules-external-api.md](rules-external-api.md) | Preserve error semantics and field names | `APR-03` | — |
-| `ECB-R082` | [rules-external-api.md](rules-external-api.md) | Check provider/subtype applicability before effects | `APR-02` | — |
-| `ECB-R085` | [rules-external-api.md](rules-external-api.md) | Avoid avoidable remote N+1 work | `APR-01` | — |
-| `ECBS-F1` | [rules-controller.md](rules-controller.md) | One endpoint delegates to one UseCase | `CTR-01` | `ECB-R019` |
-| `ECBS-F2` | [rules-controller.md](rules-controller.md) | Validate the HTTP contract before orchestration | `CTR-02` | `ECB-R020` |
-| `ECBS-F3` | [rules-controller.md](rules-controller.md) | Supply executable REST request examples | `CTR-02` | `ECB-R117` |
-| `ECBS-F4` | [rules-controller.md](rules-controller.md) | Use transaction options and correct client lifecycle | `CTR-03` | — |
-| `ECBS-F5` | [rules-controller.md](rules-controller.md) | Preserve the displayed route header | `CTR-02` | `CTL-010` |
-| `ECBS-F6` | [rules-controller.md](rules-controller.md) | Serialize only allowed response data | `SEC-02` | `ECB-R024` |
-| `ECBS-F7` | [rules-controller.md](rules-controller.md) | Keep composition wiring complete and focused | `CTR-03` | `ECB-R027`, `GANO-R11` |
-| `ECBS-F8` | [rules-controller.md](rules-controller.md) | Choose transaction scope by actual effects | `CTR-03` | `ECBS-F9`, `ECB-R021`, `ECB-R022` |
-| `ECB-R025` | [rules-controller.md](rules-controller.md) | Match route and method to the business action | `CTR-02` | `ECB-R026`, `GANO-R21` |
-| `ECBS-G2` | [rules-transaction.md](rules-transaction.md) | Keep banking/provider effects outside DB transactions | `INT-03` | `S3`, `ECB-R087`, `ECB-R090` |
-| `S5` | [rules-transaction.md](rules-transaction.md) | Protect retryable financial commands from replay | `INT-02` | `ECB-R088` |
-| `S8` | [rules-transaction.md](rules-transaction.md) | Preserve atomic and concurrent invariants | `INT-02` | `ECB-R023` |
-| `ECB-R091` | [rules-transaction.md](rules-transaction.md) | Report committed outcomes only | `INT-02` | — |
-| `ECBS-G1` | [rules-financial.md](rules-financial.md) | Use decimal arithmetic and resolve rounding explicitly | `INT-01` | `ECB-R064`, `ECB-R112`, `GANO-R37`, `GANO-R38` |
-| `S9` | [rules-financial.md](rules-financial.md) | Persist evidence for reconciliation and causal movements | `INT-03` | `ECB-R089`, `ECB-R092`, `GANO-R28`, `GANO-R29` |
-| `S4` | [rules-security.md](rules-security.md) | Verify server authentication, authorization and ownership | `SEC-01` | `ECB-R115` |
-| `S7` | [rules-security.md](rules-security.md) | Allowlist sensitive output and logs | `SEC-02` | `ECB-R094` |
-| `S6` | [rules-webhook.md](rules-webhook.md) | Verify authenticity, replay and terminal-state safety | `SEC-03` | — |
-| `ECBS-I1` | [rules-testing.md](rules-testing.md) | Use project test placement and shared factories | `TST-01` | — |
-| `ECBS-I2` | [rules-testing.md](rules-testing.md) | Test each layer's actual responsibility | `TST-01` | — |
-| `S13` | [rules-testing.md](rules-testing.md) | Exercise the material risk, not only happy-path mocks | `TST-01` | `ECB-R113`, `ECB-R114`, `ECB-R116` |
-| `ECB-R108` | [rules-testing.md](rules-testing.md) | Keep test intent and execution readable | `TST-01` | — |
-| `ECB-R109` | [rules-testing.md](rules-testing.md) | Trace acceptance cases to the source | `TST-01` | — |
-| `ECB-R110` | [rules-testing.md](rules-testing.md) | Cover allowed and forbidden state transitions | `TST-01` | — |
-| `ECB-R111` | [rules-testing.md](rules-testing.md) | Assert collection content and business identity | `TST-01` | — |
-| `ECB-R096` | [rules-observability.md](rules-observability.md) | Make inconsistency logs actionable | `INT-03` | — |
-| `ECB-R097` | [rules-observability.md](rules-observability.md) | Name scheduled/command work by business action | `TST-03` | — |
-| `ECB-R098` | [rules-observability.md](rules-observability.md) | Preserve manual-flow guards in alternate paths | `SEC-01` | `GANO-R13` |
-| `ECB-R099` | [rules-observability.md](rules-observability.md) | Explain every alert-triggering inconsistency | `INT-03` | `GANO-R31` |
-| `ECBS-G3-1` | [rules-coding.md](rules-coding.md) | Use guard clauses instead of else | `TST-03` | `ECB-R102` |
-| `ECBS-G3-2` | [rules-coding.md](rules-coding.md) | Do not use Partial to erase the domain contract | `TST-02` | `ECB-R101` |
-| `ECBS-G3-3` | [rules-coding.md](rules-coding.md) | Do not hide type errors with as never | `TST-02` | — |
-| `ECBS-G3-5` | [rules-coding.md](rules-coding.md) | Use exact domain vocabulary and meaningful names | `TST-03` | `OB-01`, `ECB-R009`, `ECB-R015`, `ECB-R016`, `ECB-R018`, `GANO-R20`, `GANO-R22` |
-| `ECBS-G3-6` | [rules-coding.md](rules-coding.md) | Name methods by their actual operation | `TST-03` | `ECB-R008`, `GANO-R23`, `GANO-R24` |
-| `ECBS-G3-7` | [rules-coding.md](rules-coding.md) | Do not reconstruct domain behavior from props | `DOM-02` | `ECB-R052`, `GANO-R25` |
-| `ECBS-G3-8` | [rules-coding.md](rules-coding.md) | Distinguish an absent key from an undefined value | `TST-02` | `ECB-R065`, `GANO-R35` |
-| `ECBS-G3-9` | [rules-coding.md](rules-coding.md) | Use distinct, stable, semantically correct errors | `DOM-04` | `ECB-R093` |
-| `ECBS-G3-10` | [rules-coding.md](rules-coding.md) | Make semantic processing stages readable | `TST-03` | `OB-06-structure`, `GANO-R27` |
-| `ECBS-G3-11` | [rules-coding.md](rules-coding.md) | Avoid pass-through wrappers and synonymous types | `TST-03` | `OB-06-wrappers` |
-| `ECBS-G3-12` | [rules-coding.md](rules-coding.md) | Keep domain enum values exact and boundary-mapped | `TST-02` | `OB-06-enums`, `GANO-R34` |
-| `ECBS-G3-13` | [rules-coding.md](rules-coding.md) | Reuse established date behavior | `TST-02` | `OB-06-dates` |
-| `ECBS-H1` | [rules-coding.md](rules-coding.md) | Preserve explicit import groups and ordering | `TST-02` | `ECB-R104` |
-| `ECBS-H2` | [rules-coding.md](rules-coding.md) | Verify supported import resolution before choosing style | `TST-02` | — |
-| `ECBS-H3` | [rules-coding.md](rules-coding.md) | Sort applicable enum keys without changing values | `TST-03` | — |
-| `ECB-R017` | [rules-coding.md](rules-coding.md) | Name and reuse meaningful constants | `TST-03` | `ECB-R103`, `ECBS-G3-4` |
-| `ECB-R100` | [rules-coding.md](rules-coding.md) | Keep type conversion at real boundaries | `TST-02` | `GANO-R36` |
-| `ECB-R105` | [rules-coding.md](rules-coding.md) | Keep names and exact paths consistent | `TST-03` | — |
-| `ECB-R106` | [rules-coding.md](rules-coding.md) | Remove debug and dead implementation | `TST-03` | — |
-| `API-RETRY` | [rules-external-api.md](rules-external-api.md) | Define the provider retry and operation identity contract | `APR-04` | — |
+Read [authority](authority.md), [project scope](project-scope.md), [source catalog](source-catalog.md) and [scoped decisions](decisions.md). Preserve differences between changeset review, explicit snapshot/module audit and a new implementation plan. Another project's example does not establish an implementation path for ECB.
+
+## Layer inventory
+
+This bundle contains **113 canonical technical rule cards**. Counts describe inventory only. Canonical text lives in the linked layer pack.
+
+| Layer / responsibility | Canonical rules |
+|---|---:|
+| [architecture](rules-architecture.md) | 8 |
+| [controller](rules-controller.md) | 9 |
+| [usecase](rules-usecase.md) | 7 |
+| [coordinator](rules-coordinator.md) | 3 |
+| [service](rules-service.md) | 9 |
+| [domain](rules-domain.md) | 14 |
+| [valueobject](rules-valueobject.md) | 4 |
+| [repository](rules-repository.md) | 11 |
+| [external-api](rules-external-api.md) | 9 |
+| [transaction](rules-transaction.md) | 4 |
+| [financial](rules-financial.md) | 2 |
+| [security](rules-security.md) | 2 |
+| [webhook](rules-webhook.md) | 1 |
+| [observability](rules-observability.md) | 4 |
+| [coding](rules-coding.md) | 19 |
+| [testing](rules-testing.md) | 7 |
+| **Total** | **113** |
+
+## Canonical rules
+
+| Rule ID | Canonical layer | Requirement title | Source aliases |
+|---|---|---|---|
+| `ECB-R001` | [architecture](rules-architecture.md) | Verify the closest relevant pattern | — |
+| `ECB-R002` | [architecture](rules-architecture.md) | Separate source authority from source format | — |
+| `ECB-R003` | [architecture](rules-architecture.md) | Implement the requested business scope | `ECB-R004` |
+| `S1` | [architecture](rules-architecture.md) | Enforce inward dependency direction | `ECBS-J5`; `UCA-005`; `GANO-R01` |
+| `ECBS-J1` | [architecture](rules-architecture.md) | Keep one coherent responsibility | `ECBS-J6`; `ECB-R006`; `ECB-R042`; `GANO-R03`; `GANO-R12` |
+| `ECBS-J2` | [architecture](rules-architecture.md) | Use extension where a real variation exists | — |
+| `ECBS-J3` | [architecture](rules-architecture.md) | Preserve substitution contracts | — |
+| `ECBS-J4` | [architecture](rules-architecture.md) | Inject the capabilities a service needs | — |
+| `ECBS-F1` | [controller](rules-controller.md) | One endpoint delegates to one UseCase | `ECB-R019` |
+| `ECBS-F2` | [controller](rules-controller.md) | Validate the HTTP contract before orchestration | `ECB-R020` |
+| `ECBS-F3` | [controller](rules-controller.md) | Supply executable REST request examples | `ECB-R117` |
+| `ECBS-F4` | [controller](rules-controller.md) | Use transaction options and correct client lifecycle | — |
+| `ECBS-F5` | [controller](rules-controller.md) | Preserve the displayed route header | `CTL-010` |
+| `ECBS-F6` | [controller](rules-controller.md) | Serialize only allowed response data | `ECB-R024` |
+| `ECBS-F7` | [controller](rules-controller.md) | Keep composition wiring complete and focused | `ECB-R027`; `GANO-R11` |
+| `ECBS-F8` | [controller](rules-controller.md) | Choose transaction scope by actual effects | `ECBS-F9`; `ECB-R021`; `ECB-R022` |
+| `ECB-R025` | [controller](rules-controller.md) | Match route and method to the business action | `ECB-R026`; `GANO-R21` |
+| `ECBS-C1` | [usecase](rules-usecase.md) | UseCase orchestrates; domain owners decide | `ECB-R028`; `ECB-R036`; `ECB-R045`; `GANO-R02`; `GANO-R10` |
+| `ECBS-C2` | [usecase](rules-usecase.md) | Separate preparation and persistence | `OB-03-command`; `ECB-R007`; `ECB-R029`; `ECB-R030`; `ECB-R031`; `ECB-R032` |
+| `ECBS-C3` | [usecase](rules-usecase.md) | Parallelize only independent operations | `ECB-R034` |
+| `ECBS-C4` | [usecase](rules-usecase.md) | Use exact five-line phase JSDoc | `ECB-R037` |
+| `ECBS-C5` | [usecase](rules-usecase.md) | Align injected fields, parameters and assignments | `ECB-R005` |
+| `ECBS-C6` | [usecase](rules-usecase.md) | Execution comments and real transaction lifetime | — |
+| `ECB-R033` | [usecase](rules-usecase.md) | Load relevant data in batches and keep domain names | `GANO-R33` |
+| `ECBS-Cp1` | [coordinator](rules-coordinator.md) | Justify a pure cross-domain Coordinator | `OB-03-coordinator`; `ECB-R035` |
+| `ECBS-Cp2` | [coordinator](rules-coordinator.md) | Keep algorithms and infrastructure out | — |
+| `ECBS-Cp3` | [coordinator](rules-coordinator.md) | Name pure coordination by its result | — |
+| `ECBS-D1` | [service](rules-service.md) | Keep Services abstract and delegate domain behavior | `SVC-001` |
+| `OB-04-service` | [service](rules-service.md) | QueryService owns one domain repository | `ECB-R038`; `ECB-R046` |
+| `ECBS-D2` | [service](rules-service.md) | Keep query names, cardinality and outputs exact | `OB-04-returns`; `ECB-R010`; `ECB-R011`; `ECB-R012`; `ECB-R014` |
+| `ECBS-D3` | [service](rules-service.md) | Match method parameters to their names | — |
+| `ECBS-D4` | [service](rules-service.md) | Separate await and return without changing errors | `ECB-R107` |
+| `ECBS-D5` | [service](rules-service.md) | Establish preconditions once; retain concurrent guards | `ECB-R043`; `ECB-R044`; `GANO-R15` |
+| `ECBS-D6` | [service](rules-service.md) | Name operation-conflict guarantees explicitly | — |
+| `ECB-R039` | [service](rules-service.md) | Preparation delegates construction and transitions | `ECB-R040`; `ECB-R041` |
+| `SVC-EXEC` | [service](rules-service.md) | Persistence methods honor the port contract | — |
+| `ECBS-A1` | [domain](rules-domain.md) | Represent Entity identity and complete types | `DOM-001`; `ECB-R047`; `ECB-R048`; `ECB-R049`; `ECB-R056` |
+| `ECBS-A2` | [domain](rules-domain.md) | Put static construction in Factory | — |
+| `ECBS-A3` | [domain](rules-domain.md) | Own algorithms in the appropriate Domain | `DOM-012`; `ECB-R053`; `ECB-R055`; `ECB-R063`; `GANO-R06` |
+| `ECBS-A4` | [domain](rules-domain.md) | Validate creation; distinguish existing-state behavior | `DOM-008`; `OB-02-factory`; `ECB-R061`; `GANO-R05` |
+| `ECBS-A5` | [domain](rules-domain.md) | Keep complete, immutable, valid state | `DOM-009`; `OB-02-invariants`; `ECB-R050`; `ECB-R051`; `ECB-R059`; `ECB-R095`; `GANO-R14`; `GANO-R30` |
+| `OB-02-errors` | [domain](rules-domain.md) | Separate contextual errors from invariant failures | `ECB-R066` |
+| `ECBS-A6` | [domain](rules-domain.md) | Validate structured identifiers centrally | — |
+| `ECBS-A7` | [domain](rules-domain.md) | Expose business predicates, not raw status decisions | `OB-02-predicates`; `GANO-R04`; `GANO-R16` |
+| `ECBS-A8` | [domain](rules-domain.md) | Use first-class collections and semantic verbs | `OB-02-collections`; `ECB-R013`; `ECB-R058`; `ECB-R060`; `GANO-R07`; `GANO-R19`; `GANO-R32` |
+| `ECBS-A9` | [domain](rules-domain.md) | Use one positive equality predicate | `GANO-R26` |
+| `ECBS-A11` | [domain](rules-domain.md) | Name transitions by their business event | — |
+| `ECBS-B1` | [domain](rules-domain.md) | Keep predicate and assertion contracts distinct | — |
+| `ECB-R054` | [domain](rules-domain.md) | Choose method syntax for real override behavior | — |
+| `ECB-R062` | [domain](rules-domain.md) | Use a composite only for its real domain behavior | — |
+| `ECBS-K1` | [valueobject](rules-valueobject.md) | Model values without Entity identity | `ECB-R057` |
+| `ECBS-K2` | [valueobject](rules-valueobject.md) | Preserve immutable value semantics | — |
+| `ECBS-K3` | [valueobject](rules-valueobject.md) | Separate raw and formatted structured IDs | — |
+| `ECBS-K4` | [valueobject](rules-valueobject.md) | Provide the structured-ID Factory contract | — |
+| `ECBS-A10` | [repository](rules-repository.md) | Keep repository ports segregated and documented | `ECB-R067`; `ECB-R073` |
+| `ECBS-E1` | [repository](rules-repository.md) | Name and place DB adapters and mappers precisely | `OB-05-db`; `ECB-R069` |
+| `ECBS-E5` | [repository](rules-repository.md) | Mark mapping and validation where they occur | `ECB-R070` |
+| `ECBS-E2` | [repository](rules-repository.md) | Preserve query cardinality and write contracts | `ECB-R071`; `ECB-R072`; `GANO-R09`; `GANO-R18` |
+| `ECBS-E3` | [repository](rules-repository.md) | Bind every repository to the intended client | — |
+| `ECBS-E4` | [repository](rules-repository.md) | Repository translates and persists; Domain decides | `OB-05-general`; `ECB-R068`; `GANO-R08` |
+| `S2` | [repository](rules-repository.md) | Keep DB and provider responsibilities explicit | — |
+| `ECB-R074` | [repository](rules-repository.md) | Keep upsert meaning consistent across layers | `GANO-R17` |
+| `ECB-R075` | [repository](rules-repository.md) | Specify batch and empty-input behavior | — |
+| `ECB-R076` | [repository](rules-repository.md) | Keep absence distinct from failure | — |
+| `ECB-R077` | [repository](rules-repository.md) | Preserve schema lifecycle and history | — |
+| `ECBS-Ep1` | [external-api](rules-external-api.md) | Keep provider port, client and adapter separate | `ECB-R078` |
+| `ECBS-Ep2` | [external-api](rules-external-api.md) | Keep the client private and configuration explicit | `ECB-R079`; `ECB-R083`; `ECB-R086` |
+| `ECBS-Ep3` | [external-api](rules-external-api.md) | Do not leak provider representations | `ECB-R080`; `ECB-R081` |
+| `OB-05-api` | [external-api](rules-external-api.md) | Map provider response to Props; own identity in Repository | — |
+| `S10` | [external-api](rules-external-api.md) | Make provider failures explicit and recoverable | `ECB-R084` |
+| `OB-06-errors` | [external-api](rules-external-api.md) | Preserve error semantics and field names | — |
+| `ECB-R082` | [external-api](rules-external-api.md) | Check provider/subtype applicability before effects | — |
+| `ECB-R085` | [external-api](rules-external-api.md) | Avoid avoidable remote N+1 work | — |
+| `API-RETRY` | [external-api](rules-external-api.md) | Define the provider retry and operation identity contract | — |
+| `ECBS-G2` | [transaction](rules-transaction.md) | Keep banking/provider effects outside DB transactions | `S3`; `ECB-R087`; `ECB-R090` |
+| `S5` | [transaction](rules-transaction.md) | Protect retryable financial commands from replay | `ECB-R088` |
+| `S8` | [transaction](rules-transaction.md) | Preserve atomic and concurrent invariants | `ECB-R023` |
+| `ECB-R091` | [transaction](rules-transaction.md) | Report committed outcomes only | — |
+| `ECBS-G1` | [financial](rules-financial.md) | Use decimal arithmetic and resolve rounding explicitly | `ECB-R064`; `ECB-R112`; `GANO-R37`; `GANO-R38` |
+| `S9` | [financial](rules-financial.md) | Persist evidence for reconciliation and causal movements | `ECB-R089`; `ECB-R092`; `GANO-R28`; `GANO-R29` |
+| `S4` | [security](rules-security.md) | Verify server authentication, authorization and ownership | `ECB-R115` |
+| `S7` | [security](rules-security.md) | Allowlist sensitive output and logs | `ECB-R094` |
+| `S6` | [webhook](rules-webhook.md) | Verify authenticity, replay and terminal-state safety | — |
+| `ECB-R096` | [observability](rules-observability.md) | Make inconsistency logs actionable | — |
+| `ECB-R097` | [observability](rules-observability.md) | Name scheduled/command work by business action | — |
+| `ECB-R098` | [observability](rules-observability.md) | Preserve manual-flow guards in alternate paths | `GANO-R13` |
+| `ECB-R099` | [observability](rules-observability.md) | Explain every alert-triggering inconsistency | `GANO-R31` |
+| `ECBS-G3-1` | [coding](rules-coding.md) | Use guard clauses instead of else | `ECB-R102` |
+| `ECBS-G3-2` | [coding](rules-coding.md) | Do not use Partial to erase the domain contract | `ECB-R101` |
+| `ECBS-G3-3` | [coding](rules-coding.md) | Do not hide type errors with as never | — |
+| `ECBS-G3-5` | [coding](rules-coding.md) | Use exact domain vocabulary and meaningful names | `OB-01`; `ECB-R009`; `ECB-R015`; `ECB-R016`; `ECB-R018`; `GANO-R20`; `GANO-R22` |
+| `ECBS-G3-6` | [coding](rules-coding.md) | Name methods by their actual operation | `ECB-R008`; `GANO-R23`; `GANO-R24` |
+| `ECBS-G3-7` | [coding](rules-coding.md) | Do not reconstruct domain behavior from props | `ECB-R052`; `GANO-R25` |
+| `ECBS-G3-8` | [coding](rules-coding.md) | Distinguish an absent key from an undefined value | `ECB-R065`; `GANO-R35` |
+| `ECBS-G3-9` | [coding](rules-coding.md) | Use distinct, stable, semantically correct errors | `ECB-R093` |
+| `ECBS-G3-10` | [coding](rules-coding.md) | Make semantic processing stages readable | `OB-06-structure`; `GANO-R27` |
+| `ECBS-G3-11` | [coding](rules-coding.md) | Avoid pass-through wrappers and synonymous types | `OB-06-wrappers` |
+| `ECBS-G3-12` | [coding](rules-coding.md) | Keep domain enum values exact and boundary-mapped | `OB-06-enums`; `GANO-R34` |
+| `ECBS-G3-13` | [coding](rules-coding.md) | Reuse established date behavior | `OB-06-dates` |
+| `ECBS-H1` | [coding](rules-coding.md) | Preserve explicit import groups and ordering | `ECB-R104` |
+| `ECBS-H2` | [coding](rules-coding.md) | Verify supported import resolution before choosing style | — |
+| `ECBS-H3` | [coding](rules-coding.md) | Sort applicable enum keys without changing values | — |
+| `ECB-R017` | [coding](rules-coding.md) | Name and reuse meaningful constants | `ECB-R103`; `ECBS-G3-4` |
+| `ECB-R100` | [coding](rules-coding.md) | Keep type conversion at real boundaries | `GANO-R36` |
+| `ECB-R105` | [coding](rules-coding.md) | Keep names and exact paths consistent | — |
+| `ECB-R106` | [coding](rules-coding.md) | Remove debug and dead implementation | — |
+| `ECBS-I1` | [testing](rules-testing.md) | Use project test placement and shared factories | — |
+| `ECBS-I2` | [testing](rules-testing.md) | Test each layer's actual responsibility | — |
+| `S13` | [testing](rules-testing.md) | Exercise the material risk, not only happy-path mocks | `ECB-R113`; `ECB-R114`; `ECB-R116` |
+| `ECB-R108` | [testing](rules-testing.md) | Keep test intent and execution readable | — |
+| `ECB-R109` | [testing](rules-testing.md) | Trace acceptance cases to the source | — |
+| `ECB-R110` | [testing](rules-testing.md) | Cover allowed and forbidden state transitions | — |
+| `ECB-R111` | [testing](rules-testing.md) | Assert collection content and business identity | — |
 
 ## Source rulebook lookup
 
@@ -252,7 +283,8 @@ Start with [ECB scope](project-scope.md). Review actual Prisma/Firestore/client,
 
 ## Source coverage
 
-- All 131 previous rule IDs remain canonical or aliases; no historical deduction numbers remain in the rule cards.
-- All 117 compiled ECB-R rules and 38 curated Gano rules have a locator and canonical owner.
-- Frontend guidance is outside the backend set. Workflow proposals are catalogued, not adopted as new mandatory process.
-- See [source catalog](source-catalog.md) for source status and [decisions](decisions.md) for explicit conflicts.
+- All 131 previous rule IDs remain canonical or aliases; no source ID is a second normative owner.
+- All 117 compiled ECB-R rules retain their exact source lookup below; all 38 curated GANO-R IDs remain canonical/aliases with source locators in the owning cards.
+- Historical IDs retain their spelling for traceability. They do not change the selected project's architecture or import another project's paths.
+- Frontend guidance is outside this backend inventory. A refactor roadmap or governance proposal is not an adopted implementation requirement.
+- Specification format is independent: use the user-designated spec.md, document, sheet, issue or task text; optional Specs/ADR/BDD artifacts are not required merely to apply these rules.

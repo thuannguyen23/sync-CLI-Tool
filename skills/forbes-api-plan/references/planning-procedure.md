@@ -38,6 +38,8 @@ For a new method, propose the minimal signature/types dictated by the spec and t
 
 ## 4. Rule check and readiness
 
+Read every canonical rule card in full and follow [complete coverage](coverage-protocol.md); do not select only familiar layers. Initialize one ledger row per canonical rule. Assess all applicable clauses against the proposed design. Every proven violation must be corrected before READY. Missing optional Specs/ADR/BDD/C4 artifacts are not blockers; use ordinary task/spec locators. Read [contract context](contract-context.md) for adopted-versus-proposed limits.
+
 Check the prospective Forbes entrypoint → UseCase → Service → Domain/port → concrete adapter trace. Follow actual lower Table/Database/Firestore Collection, Delegator/factory branches, API client/request/response mapping and shared-schema dependencies using infrastructure-boundaries.md. Do not invent missing layers or mistake effectful Delegators for pure Coordinators.
 
 - Keep request transport validation/auth/response/DI at the established boundary.
@@ -59,3 +61,7 @@ Ensure the manifest enumerates controller route/format/types, UseCase/Outputs, a
 Specify tests and acceptance evidence as planned checks, not executed results. Follow the actual testing pattern and commands discovered in the project. Do not prescribe global test rewrites or missing tools as requirements.
 
 During self-review, if a table row reveals an unresolved material fact, return BLOCKED output. Once READY is justified, deliver the table without another approval gate.
+
+## Complete rule ledger
+
+Attach the full rule ledger/appendix to the ready plan and run rule_gate.py validate before claiming READY. PASS describes a supported design, not executed implementation. Record planned checks as PLANNED, with their expected result and responsibility. If a relevant rule or requirement remains unresolved, return BLOCKED; do not omit its row. No points or weighted rubric apply.

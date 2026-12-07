@@ -14,7 +14,7 @@ This bundle supports **Europe Chartered Bank backend only**. Use it when the use
 
 Check the user's designated target, archive/repository identity, package metadata, entrypoints and source paths. An ECB adapter calling an external banking/provider system does not change the target project. A provider name, source-document title, or an example spreadsheet is not project identity.
 
-If the supplied implementation target is a different backend, return **SCOPE_MISMATCH** with the selected skill, supplied target and exact evidence. For review, do not score or perform a substantive review. For planning, do not produce an implementation table or change manifest. State the needed scope correction and stop; do not switch profiles or invoke another skill automatically. An explicit user selection does not transform a different project's source into ECB source.
+If the supplied implementation target is a different backend, return **SCOPE_MISMATCH** with the selected skill, supplied target and exact evidence. For review, do not perform a substantive review. For planning, do not produce an implementation table or change manifest. State the needed scope correction and stop; do not switch profiles or invoke another skill automatically. An explicit user selection does not transform a different project's source into ECB source.
 
 If project identity is missing, inspect accessible context first. Ask only for the smallest missing identity when it prevents the requested work. Once ECB is established, proceed without an extra permission gate.
 
@@ -34,7 +34,7 @@ Apply Prisma-specific requirements to a Prisma adapter and provider ResponseMapp
 
 For a changeset/plan, apply changed-code obligations to the affected responsibility, not unrelated methods in a touched file. A rename still requires every relevant contract, caller and test double to agree. A full snapshot review assesses existing in-scope behavior subject to each clause's explicit applicability. In particular, the source's new-method `Many` clause is not a wholesale legacy `AllBy` rename mandate; existing behavioral defects remain assessable. See [decisions](decisions.md), especially DEC-QUERY-NAMING and DEC-ERROR-TRANSLATION.
 
-If genuinely incompatible requirements govern a material decision, expose both locators under [authority](authority.md). Resolve source-scope differences before declaring a blocker or deduction.
+If genuinely incompatible requirements govern a material decision, expose both locators under [authority](authority.md). Resolve source-scope differences before declaring a blocker or violation.
 
 ## 4. Discover actual ECB layers and names
 

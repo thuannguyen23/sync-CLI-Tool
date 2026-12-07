@@ -1,61 +1,61 @@
 ---
 name: ecb-code-review
-description: Use when the user explicitly selects ecb-code-review to review Europe Chartered Bank backend PRs, diffs, ZIP snapshots, features or layers, with strict rules, absolute 100-point scoring, exact file coverage, and ECB Prisma, Firestore, Coordinator or provider API boundaries.
+description: Use when the user explicitly selects ecb-code-review to review Europe Chartered Bank backend PRs, diffs, ZIP snapshots, features or layers; verify every applicable rule with evidence and report strict compliance without scoring across Prisma, Firestore, pure Coordinators and provider adapters.
 ---
 
 # ECB Code Review
 
-Review the agreed scope read-only, one feature cluster and layer at a time. Deliver evidence-backed findings, complete file coverage, and the fixed 100-point assessment. Answer in the user's language; retain exact identifiers. Work independently of any governance workflow, registry, hook, or other skill.
+Review the agreed source scope read-only. Any proven applicable rule violation makes the result NON_COMPLIANT. Material missing evidence makes it INCONCLUSIVE; only complete supported compliance is eligible. Answer in the user's language and retain exact identifiers. Use only this selected project's self-contained bundle.
 
-## Read first
+## Required startup
 
-Verify [ECB scope and source identity](references/project-scope.md), then read the [ECB evidence profile](references/profile-ecb.md). Keep differing ECB ZIP roots separate. This skill is explicitly selected for ECB only. A different implementation target returns SCOPE_MISMATCH with identity evidence, no substantive review and no score; do not select another profile or invoke another skill.
+1. Read [project scope](references/project-scope.md) and [profile](references/profile-ecb.md). Establish the target/root from evidence. An explicitly different project returns SCOPE_MISMATCH; do not switch skill or mix project patterns.
+2. Read [authority](references/authority.md), [source catalog](references/source-catalog.md), [scoped conflicts](references/decisions.md), [contract context](references/contract-context.md) and [coverage protocol](references/coverage-protocol.md).
+3. Run `scripts/rule_gate.py inventory` from the installed bundle and read **every canonical rule file below in full**, including each applicability, exception, evidence and source clause. Read the full [rule index](references/rule-index.md). Truncated output or title-only scanning is incomplete; read remaining chunks. Do not omit a rule because a layer seems absent.
+4. Initialize a task-local ledger with `scripts/rule_gate.py init --output /absolute/task/workspace/rule-ledger.json`; follow the coverage protocol. Record one status per canonical rule and every in-scope file. Use manual identical bookkeeping if execution is unavailable, disclosing it.
 
-Read [procedure](references/review-procedure.md), [authority](references/authority.md), [scoring](references/scoring.md), and [report format](references/output-format.md). Use [rule index](references/rule-index.md) to select rules, [source catalog](references/source-catalog.md) for origins, and [decisions](references/decisions.md) for scoped conflicts. The bundled criteria define scoring; historical point labels in upstream documents do not.
+## Execute
 
-## Execute the review
+1. Record source/root/ref, agreed feature/layer scope and every in-scope file. A ZIP without a diff is a snapshot; never invent changed files or claim whole-project coverage from a sample.
+2. Read every supplied relevant specification and necessary actual source, callers, ports, schemas and tests. Separate task authority, applicable conventions and observed code.
+3. Read all canonical rule cards and build the complete ledger before judging. Review each actual layer and all relevant provider/subtype branches; trace transaction handles, commit and effects end to end.
+4. Assess every applicable clause against every mapped file. Record exact evidence for PASS/FAIL and scope-specific reasons for NA/UNKNOWN. Group one root cause into one finding while preserving every violated rule row.
+5. Run targeted existing checks when necessary/feasible. Record actual command/ref/output; no passing execution claim from reading test source. Do not mutate the application or call live providers as an inspection shortcut.
+6. Validate the ledger and report findings by layer, file coverage, requirements and checks. Any in-scope violation blocks eligibility; severity describes impact, not an exemption. Disclose unfinished scope even when defects are already proven.
 
-1. **Fix the scope.** Record repository, base/head or snapshot identity, feature cluster, changed-file inventory and actual source access. A repository URL or ZIP without a diff is a snapshot review; do not invent changed files. Record the root inside the ZIP, active persistence/provider families and locked schema dependencies. Uploaded specs are valid business sources when the user designates them.
-2. **Read requirements and code.** Read every supplied relevant spec and actual code, interfaces, callers and tests needed to trace the behavior. Record unavailable sources. Select nearby patterns at the reviewed ref, checking each pattern against rules before recommending it.
-3. **Build the coverage table before judging.** Group files by feature, then by the layer table below. List every in-scope file with exact path, symbols, applicable rules, read depth and review status. Structural scanning is not full semantic review; never claim whole-project completion from representative reads. Include necessary unchanged callers/contracts as context; do not score unrelated legacy debt as introduced work.
-4. **Perform a distinct pass for each applicable layer.** Read its reference and inspect every mapped file. Then trace the complete path across layers, including negative branches, inherited contracts, every reachable adapter/provider branch, shared schemas, actual connection/transaction ownership and external effects. Use [infrastructure passes](references/infrastructure-boundaries.md). Mark a layer N/A only after scope proves it does not apply; a missing file is UNKNOWN.
-5. **Record each finding.** Provide rule/source, exact path and lines or symbol, demonstrated condition, impact, severity, primary scoring criterion, smallest compliant correction and a before/after example when useful. Separate introduced, exposed legacy, unrelated legacy and undetermined origin. Do not change code.
-6. **Verify material claims.** Use existing targeted commands when feasible and necessary. Record exact command/ref/outcome. Missing tests, unrun tests, failing tests and irrelevant tests are distinct states. Never manufacture PASS from lack of observed failure.
-7. **Fill all fixed scoring criteria.** Use PASS, FAIL, NA or UNKNOWN with evidence and reason. Run `python3 scripts/score_review.py <assessment.json>` from this skill directory. Use `--init` for the complete UNKNOWN ledger. The script checks arithmetic/structure; the reviewer remains responsible for truth.
-8. **Report in order.** Verdict and scope → score/uncertainty → layer and file coverage → findings grouped by layer → spec coverage → verification → questions. Read [examples](references/review-examples.md) for an output model.
+## Complete layer reading map
 
-## Layer passes
+The order below organizes inspection; it does not waive any card. Evaluate applicability only after reading. Canonical bodies have one owner; source aliases are lookup keys, not extra requirements.
 
-| Pass | Inspect | Load |
-|---|---|---|
-| Controller / entrypoint | Route/job/webhook, validation, auth, DI, response/errors, transaction owner | [Controller](references/rules-controller.md) |
-| UseCase | Orchestration, prepare/execute, Outputs, exact section comments, constructor alignment | [UseCase](references/rules-usecase.md) |
-| Coordinator | Justified cross-domain coordination, domain inputs, no persistence/client leakage | [Coordinator](references/rules-coordinator.md) |
-| Service | Query/Create/Update/Delete/Upsert/Import and specialized roles, domain guards, execute delegation, injected ports | [Service](references/rules-service.md) |
-| Domain | Entity, Factory, Props/Format, Collection, policy, complete construction, immutability | [Domain](references/rules-domain.md), [ValueObject](references/rules-valueobject.md) |
-| IRepository / port | ISP, signatures, absence semantics, return types, no framework types | [Repository](references/rules-repository.md), [Architecture](references/rules-architecture.md) |
-| DB Repository / Mapper | Actual ECB Prisma/Firestore contract, read/write mapping, identity, atomic writes | [Repository](references/rules-repository.md), [Infrastructure](references/infrastructure-boundaries.md) |
-| Prisma / Firestore / adapter-selection infrastructure | Query scope, injected client/atomic handle, result shape, provider branches, commit/rollback/lifecycle | [Infrastructure](references/infrastructure-boundaries.md), [External API](references/rules-external-api.md) |
-| Supporting boundaries | Request/mail mappers, auth, ID/storage/mail adapters, cron/CLI, wiring, shared types | [Infrastructure](references/infrastructure-boundaries.md) |
-| API Repository / ResponseMapper | Client/config, provider response → Props → domain, errors/retries | [External API](references/rules-external-api.md) |
-| Integrity | Money, actual commit boundary, concurrency, idempotency, webhooks | [Financial](references/rules-financial.md), [Transaction](references/rules-transaction.md), [Webhook](references/rules-webhook.md) |
-| Security, coding, tests | Ownership, secrets, error contract, naming/imports, useful coverage | [Security](references/rules-security.md), [Coding](references/rules-coding.md), [Testing](references/rules-testing.md), [Observability](references/rules-observability.md) |
+| Responsibility | Read completely |
+|---|---|
+| Architecture and dependency direction | [Architecture](references/rules-architecture.md) |
+| Controller, transport and entrypoint composition | [Controller](references/rules-controller.md) |
+| UseCase phases, exact comments and orchestration | [UseCase](references/rules-usecase.md) |
+| Pure cross-domain Coordinator | [Coordinator](references/rules-coordinator.md) |
+| Service responsibilities, queries, preparation and execution | [Service](references/rules-service.md) |
+| Entity, Factory, Props/Format, collection and Policy | [Domain](references/rules-domain.md) |
+| ValueObject and structured identity | [ValueObject](references/rules-valueobject.md) |
+| Domain ports, Repository and DB mapping | [Repository](references/rules-repository.md) |
+| API adapters, clients, request/response mapping and retries | [External API](references/rules-external-api.md) |
+| Financial correctness | [Financial](references/rules-financial.md) |
+| Transaction, concurrency and commit/effect boundaries | [Transaction](references/rules-transaction.md) |
+| Webhook authenticity, replay and state | [Webhook](references/rules-webhook.md) |
+| Authentication, authorization and exposure | [Security](references/rules-security.md) |
+| Exact coding, naming, comments, types and imports | [Coding](references/rules-coding.md) |
+| Tests and requirement verification | [Testing](references/rules-testing.md) |
+| Logs, jobs, alerts and alternate entrypoints | [Observability](references/rules-observability.md) |
 
-Load [critical checks](references/critical-checks.md) for applicable command/security-sensitive paths. Do not invent findings to fill an inapplicable layer.
+Also read [infrastructure passes](references/infrastructure-boundaries.md) and [critical checks](references/critical-checks.md); these route checks to canonical rules, not extra independent rule sets. Keep differing ECB source roots separate. Apply Prisma/Firestore-specific obligations only to the actual adapter; pure Coordinators cannot own infrastructure I/O.
 
-For an actual ECB Prisma/raw/Factory and enclosing-transaction walkthrough, read the [ECB boundary example](references/ecb-boundary-example.md). It is observational, not a feature specification or whole-file approval.
+## Mode references and examples
 
-## Strict scoring and conclusions
+[Review procedure](references/review-procedure.md) and [report contract](references/output-format.md) are mandatory. Consult [review examples](references/review-examples.md) for worked decisions.
 
-- Use the fixed ECB 38-criterion, 100-point rubric `ecb-review-v3`; actual supporting-layer rows map to existing criteria, never extra points or repeated deductions; no ad hoc penalty, bonus or averaging of layer percentages.
-- Deduct each failed criterion once, even when several locations demonstrate it. Record all locations. One root cause has one primary scoring criterion.
-- NA is a disclosed exemption with proof, never a substitute for missing evidence. Report verified and exempt weights separately.
-- Any material unknown or incomplete agreed scope means no final numeric score: return an assessed-criteria interval and INCONCLUSIVE assessment. A proven P0/P1 still yields FAIL with an incomplete score.
-- Final PASS requires 100/100, all applicable checks verified, complete scope, and no unresolved material source conflict. Any proven P0/P1 blocks PASS regardless of total.
-- A clean snapshot is not proof that a particular PR, deployment or production environment passed.
+Use [pattern catalog](references/codebase-patterns.md) and the [ECB walkthrough](references/ecb-boundary-example.md) only for bounded discovery; reopen actual task source. Historical symbols, outcomes and package versions are not proof of current behavior or approval.
 
-## Pattern evidence and portability
+## Completion condition
 
-Consult [verified code patterns](references/codebase-patterns.md) for starting locations only; recheck paths and symbols at the target ref. One file may be a valid comment/DI example and an invalid transaction example. Cite the exact responsibility being copied.
+Validate `rule-ledger.json` using `scripts/rule_gate.py validate`. Keep every rule accounted for, every necessary file/branch inspected, every exemption justified and every material conflict disclosed. Do not calculate points, percentages, weights or an acceptance threshold. COMPLIANT requires complete evidence; any proven applicable violation produces NON_COMPLIANT, and unresolved material evidence prevents eligibility.
 
-Use standard `SKILL.md` and relative references; `agents/openai.yaml` is optional OpenAI metadata. The scorer needs Python 3 standard library. If unavailable, compute the identical ledger/formula manually and label that fact; never claim the script ran.
+The validator checks ledger completeness and consistency. It does not prove actual reading, source truth, code semantics or test execution. Never claim those from a green ledger alone. This skill works with standalone specs and offline snapshots; no Specs repository/ADR/BDD/C4/registry is inherently required.

@@ -1,6 +1,6 @@
 # ECB rules: ValueObject
 
-Source status and scope matter. These are self-contained rule cards, not proof that every example in the source was approved. First establish scope. For a changeset, apply a card to introduced/changed behavior and inspect related unchanged code to trace effects; report unrelated legacy findings separately. For an explicit snapshot or full-module/repository audit, apply cards to all existing behavior within that scope; age alone creates no exemption. A material unresolved source conflict is an open question, not an automatic pass or a discretionary penalty. See [decisions](decisions.md) and [source catalog](source-catalog.md). Numeric evaluation comes only from the review scoring policy and rubric. Lookup aliases route source evidence to a canonical comparison card; conflicting source clauses are not identical merely because they share a card. Deduplicate demonstrated root causes, not source-ID counts. Planning uses the rules without a scoring runtime.
+Apply [authority and evidence](authority.md) and [scoped decisions](decisions.md) before enforcing a card. Read every card in full before assigning applicability; aliases are source lookups, not additional requirements.
 
 Examples marked **schematic** illustrate responsibility and are not claims that the shown symbols, paths or signatures exist in the target repository. Verify exact files and exports against the reviewed revision.
 
@@ -14,13 +14,17 @@ Examples marked **schematic** illustrate responsibility and are not claims that 
 <!-- rule:ECBS-K1 -->
 ## ECBS-K1 — Model values without Entity identity
 
-**Applies when:** Affected code matching the responsibility described below.
+**Applies when:** Modeling a value without independent Entity identity.
 
 **Source status:** Explicit supplied convention; read any named conflict before enforcement.
 
-**Default primary review criterion:** `DOM-05`. **Aliases:** `ECB-R057`.
+**Aliases:** `ECB-R057`.
+
+**Requirement:**
 
 A ValueObject represents a value such as an address, structured ID, account number or a meaningful group of fields. It has no Entity id and lives in the established `src/value` layout with `{Value}.ts`, `{Value}.type.ts` and `{Value}Factory.ts`. Define Props and Joi PropsFormat. Do not create a repository for a value merely to match Entity structure.
+
+**Evidence:** Established value layout, Props/PropsFormat/Factory and absence of an invented persistence identity or repository.
 
 **Sources:** `ecb-review-code-20260917T190532Z-1-001.zip`, `references/10-domain-valueobject-rules.md.docx`, §K1; `05 Domain Object.pptx`, slides 31–34; `ECB_PROJECT_RULEBOOK.md`, ECB-R057, lines 1664–1691.
 <!-- endrule:ECBS-K1 -->
@@ -28,15 +32,19 @@ A ValueObject represents a value such as an address, structured ID, account numb
 <!-- rule:ECBS-K2 -->
 ## ECBS-K2 — Preserve immutable value semantics
 
-**Applies when:** Affected code matching the responsibility described below.
+**Applies when:** Constructing, comparing or changing ValueObject state.
 
 **Source status:** Explicit supplied convention; read any named conflict before enforcement.
 
-**Default primary review criterion:** `DOM-05`. **Aliases:** None.
+**Aliases:** None.
+
+**Requirement:**
 
 Use private readonly props, no setters and no mutation. Construct a validated complete value through its Factory.
 
 **Schematic before:** public mutable address fields. **After:** an immutable Address with Props/PropsFormat/Factory; a change creates a new Address. Equality follows its value contract.
+
+**Evidence:** Readonly/private state, Factory validation, value equality and new-instance transitions without mutation.
 
 **Sources:** `ecb-review-code-20260917T190532Z-1-001.zip`, `references/10-domain-valueobject-rules.md.docx`, §K2.
 <!-- endrule:ECBS-K2 -->
@@ -48,9 +56,13 @@ Use private readonly props, no setters and no mutation. Construct a validated co
 
 **Source status:** Explicit supplied convention; read any named conflict before enforcement.
 
-**Default primary review criterion:** `DOM-05`. **Aliases:** None.
+**Aliases:** None.
+
+**Requirement:**
 
 An ID ValueObject exposes `getRawId()` for stored raw text and `getFormattedId()` for the separator-formatted representation. Use the established separator constant and parser rather than hardcoded repeated split/substring rules. Verify the actual constant path; source variants mention both `src/config/constant.ts` and `src/config/constant/constant.ts`.
+
+**Evidence:** Raw/formatted accessor contracts and verified shared separator/parser paths.
 
 **Sources:** `ecb-review-code-20260917T190532Z-1-001.zip`, `references/10-domain-valueobject-rules.md.docx`, §K3,A6.
 <!-- endrule:ECBS-K3 -->
@@ -62,9 +74,13 @@ An ID ValueObject exposes `getRawId()` for stored raw text and `getFormattedId()
 
 **Source status:** Explicit supplied convention; read any named conflict before enforcement.
 
-**Default primary review criterion:** `DOM-05`. **Aliases:** None.
+**Aliases:** None.
+
+**Requirement:**
 
 Provide four static methods: `validate(props)`, `validateRawId(id: string)` (parse then validate), `create(props)` (validate then construct), and `createFromRawId(id: string)` (parse then create). Domain Factories reuse these validators for own/foreign structured IDs. Do not parse the same format ad hoc in every caller.
+
+**Evidence:** All four static validate/create entrypoints, parse/validation order and reuse by owning/foreign Domain Factories.
 
 **Sources:** `ecb-review-code-20260917T190532Z-1-001.zip`, `references/10-domain-valueobject-rules.md.docx`, §K4,A6.
 <!-- endrule:ECBS-K4 -->

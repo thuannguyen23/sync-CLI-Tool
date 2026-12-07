@@ -1,5 +1,20 @@
 # Forbes source profile — discovery and bounded pattern reuse
 
+## Contents
+
+- How to apply this profile
+- Topology and composition
+- Role and naming matrix
+- Explicit return matrix
+- Table outputs, mapping and validation boundaries
+- Delegator branches and effect placement
+- Bounded examples and counterexamples
+- Pinned shared schema dependency
+- Discovery checklist for a concrete review or plan
+- Source table
+- Evidence depth and limitations
+
+
 Snapshot: user-supplied `forbes_private_bank_functions.zip`, audited 2026-11-29.
 ZIP SHA-256: `72ea023b24b78c9b51a12bcf043e5b7b6c623cbbc0c1b436aa3aed4663e5e7fd`.
 This is source evidence for the review and API-planning skills; it neither replaces their normative rules nor grants approval to change contracts.

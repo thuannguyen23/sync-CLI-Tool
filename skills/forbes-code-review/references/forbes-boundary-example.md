@@ -1,6 +1,6 @@
 # Worked Forbes boundary example
 
-This is an **observational example**, not a new business specification, READY implementation plan, whole-module approval or final score. Evidence is the Forbes ZIP identified in [profile-forbes](profile-forbes.md). Reopen exact task source before using it. Contracts inferred from the checked body/port are not presented as compiler-run evidence.
+This is an **observational example**, not a new business specification, READY implementation plan, whole-module compliance approval. Evidence is the Forbes ZIP identified in [profile-forbes](profile-forbes.md). Reopen exact task source before using it. Contracts inferred from the checked body/port are not presented as compiler-run evidence.
 
 ## 1. A real read crosses more than Repository and Mapper
 
@@ -46,8 +46,8 @@ This demonstrates only the declared return and mapping direction. It does not pr
 
 ## 4. Strictness includes exact rule applicability
 
-`functions/src/repositoryv2/forbesPoint/ForbesPointMySQL.ts#findRawAllByUserId:40–50` applies a userId filter. `Review - Rule.md:379–382` recognizes existing filtered `AllBy` names and specifies `Many` for new methods. In an ordinary snapshot review, this existing name is a legacy naming observation, not by itself a scored violation of that incremental clause. Still assess its actual filter, cardinality and raw contract. Do not infer that every legacy behavior is exempt.
+`functions/src/repositoryv2/forbesPoint/ForbesPointMySQL.ts#findRawAllByUserId:40–50` applies a userId filter. `Review - Rule.md:379–382` recognizes existing filtered `AllBy` names and specifies `Many` for new methods. In an ordinary snapshot review, this existing name is a legacy naming observation, not by itself a demonstrated violation of that incremental clause. Still assess its actual filter, cardinality and raw contract. Do not infer that every legacy behavior is exempt.
 
 For a task expressly renaming this operation to `findRawManyByUserId`, or a diff introducing such a filtered query under the convention, enforce the requested/new naming contract. A partial rename is an actionable mismatch: check the port, Service/IService, UseCase, callers and test doubles together, preserving behavior. Discover exact paths before proposing a correction. Do not rename unrelated methods or treat ordinary edits as a migration instruction.
 
-An applicable convention-only finding belongs to TST-03 (two points once), while a distinct demonstrated contract defect can belong to IRP-01. Do not deduct both for the same root cause. If other checks remain unknown, no final whole-scope number follows from an isolated finding. Use the full fixed ledger and the bundled scoring policy only in the review skill; planning uses the rule/contract evidence without calculating a score.
+An applicable convention-only violation also prevents compliance. Link one root-cause finding to all violated canonical rules without duplicate prose. Disclose material unknowns and use the complete rule ledger; an isolated finding or correct method does not establish the rest of the scope. Planning assesses the proposed contract and records future checks as PLANNED.

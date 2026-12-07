@@ -4,7 +4,7 @@
 
 Use original supplied filenames and the exact section, line, workbook cell or slide named in each rule card. Local extraction prefixes are audit identifiers, not part of the original document title. The table records both where available. Markdown line numbers refer to unchanged supplied text; ZIP DOCX references use original entry + named section because DOCX has no stable source lines. Source titles alone do not establish priority. Never claim a compiler's example or a repeated repository pattern is customer approval.
 
-The rule packs contain the actionable clauses needed to apply the skill. Original attachments are optional follow-up evidence, not required missing files. There are no runtime dependencies on a scratch directory or an unavailable legacy registry. Review criterion IDs are optional cross-references for the code-review rubric; planning does not calculate a score.
+The rule packs contain the actionable clauses needed to apply the skill. Original attachments are optional follow-up evidence, not required missing files. There are no runtime dependencies on a scratch directory or an unavailable legacy registry. The complete canonical inventory is shared by this project’s review and planning bundles; source aliases are lookup keys only.
 
 ## Catalog
 
@@ -13,7 +13,7 @@ The rule packs contain the actionable clauses needed to apply the skill. Origina
 | SRC-01 | `05 Domain Object.pptx` / `01-05-Domain-Object.pptx` | Training material. Explicit Domain/Factory/VO contracts; screenshot and example code may contain typos. |
 | SRC-02 | `01_overview_cleanArchitecture-english.pptx` / `02-...` | Training definition of layer responsibilities, not a categorical ban on every additional class. |
 | SRC-03 | `01_overview_cleanArchitecture.pptx` / `03-...` | Japanese counterpart of SRC-02; not independent confirmation. |
-| SRC-04 | `11 Layout Component.pptx`, `12 Atomic Design.pptx` / `04-...`, `05-...` | Frontend components/layout. Excluded from backend scoring. |
+| SRC-04 | `11 Layout Component.pptx`, `12 Atomic Design.pptx` / `04-...`, `05-...` | Frontend components/layout. Excluded from backend rule coverage. |
 | SRC-05 | `02_backend_clean_archtecture-english.pptx` / `06-...` | Training implementation of signup, repository interfaces and two phases. Examples return booleans/domain instances in places where later strict tables differ. |
 | SRC-06 | `controller-integration-test-pattern.mdc` / `07-...` | Test recipe, not proof that real authentication, validation, or database rollback are covered. |
 | SRC-07 | `use-case-layer.mdc` / `08-...` | Explicit local rule file; duplicated YAML and apparent misspelling do not change its text. |
@@ -47,7 +47,7 @@ The rule packs contain the actionable clauses needed to apply the skill. Origina
 - `Improvement_document_v1.xlsx` mixes requirements, proposals and inferences. `Rules!E16`, `Rules!E20`, `Rules!E47` and `Coding_Convention & Coding_Stan!E2:E4` explicitly signal inference/team decision. `Review_Check_List!E25` labels infrastructure SQL placement as nonblocking debt. Cell counts/repository examples are historical observations, not proof of the target revision.
 - All 95 slides in the four backend/domain decks were text-audited. All 20 unique embedded images (31 occurrences) were additionally visually audited, including identity+Props validation on Domain slides 16/19. Training screenshots contain an insufficient unanchored last-digit regex, hard-coded year/date defaults, permissive types and illustrative return contracts; do not paste them as verified production templates.
 - The English/Japanese architecture decks duplicate content and media. They do not count as independent corroborating authorities. Native diagrams establish layering/direction; a combined UseCase/Service box does not authorize bypassing Services.
-- The two frontend decks and Review-Rule's frontend sections are excluded from backend scoring. Workflow.png/Workflow.txt are process proposals, not authority to install hooks/CI/spec registries or impose new mandatory sign-off.
+- The two frontend decks and Review-Rule's frontend sections are excluded from backend rule coverage. Workflow.png/Workflow.txt are process proposals, not authority to install hooks/CI/spec registries or impose new mandatory sign-off.
 - The source index is a locator guide. A filename, package version, command or claimed test coverage in it must be verified against the target repository. Current code patterns need a commit/path/method and a stated limited reuse purpose.
 
 ## Source-derived examples versus live evidence
@@ -77,3 +77,18 @@ All inline before/after examples in these rule packs are schematic unless a card
 | Pinned ECB domain package | Root lock `fb0b49d0a2c9e828ab4a867d9db01c41e7b1be89`; nested lock `3421e71f6e3a7ca0c4354ba9ac9756ccf5c3e120`. Selected root ECB schemas were inspected, not the entire external package; nested implementation remains uninspected. |
 
 The 5,379-file ECB TypeScript structural inventory and selected semantic reads establish architecture-discovery evidence only. No application tests/typecheck/build/provider operations were run for this audit. Profiles contain portable source locators, not a dependency on the original scratch workspace. Read actual task code afresh; these snapshots do not waive any applicable requirement.
+
+## Meeting and specification context checked 2026-12-06
+
+| ID | Source and observed identity | Status and permitted use |
+|---|---|---|
+| SRC-29 | [Meeting thread](https://europecharteredbank.slack.com/archives/C0BPFGMK2VD/p1796273363109539), parent and 14 replies | Direct links to research/book and MOC; agenda names ECB/FPB Specs. Optional preparation, not adoption of every proposal. |
+| SRC-30 | [202609MOC.md](https://github.com/Gnagano/vault-curiox-system-developmentnt/blob/develop/02_Configs/ClippingsMOC/MOC/202609MOC.md), observed blob b529c80b6ecf7419d42770be3d5509701629d5c5 | Plan(2)1068–1087: established return-contract motivation plus proposed generics pilot. Plan(3)1089–1114: change-contract roadmap. Plan(4)1116–1220: draft BDD, pending business decisions. No universal migration mandate. |
+| SRC-31 | [CUR-345 pilot](https://github.com/Gnagano/vault-curiox-system-developmentnt/blob/develop/06_Issues/CUR%20-%20Issue%20345%20-%2006-004%2000-00%20Project%20Coordination%20ECB%20Contracted%20Change%20Loop%20Pilot.md), observed blob 667114399d3ae53c4b1d00b0078dd65a206205ff | Scope excludes all-spec/all-screen/large-generics work. 2026-10-22 closure/split does not establish complete rollout or accepted draft behavior. |
+| SRC-32 | [ECB Specs RULES](https://github.com/Gnagano/europe-chartered-bank-specifications/blob/main/RULES.md), observed blob 9065b56aa9767dd701438b41153564436042aebb | Optional task-relevant adopted contracts; lines237–238 state backend Service/Model rules are not comprehensively enforced by Specs lint. Fresh dashboard is not complete evidence (225). |
+| SRC-33 | [FPB Specs RULES](https://github.com/Gnagano/forbes-private-bank-specifications/blob/main/RULES.md), observed blob 1aced00fc9ef0bbad390390456c55789ad00f453 | Own configuration/ADRs define scope; catalog does not prove all ECB rules are enforced in FPB. No prerequisite for standalone spec.md. |
+| SRC-34 | [CONTAaC](https://www.es.mdu.se/pdf_publications/7353.pdf), [Shift-Up](https://arxiv.org/pdf/2604.20436), [Building Evolutionary Architectures 2e](https://www.oreilly.com/library/view/building-evolutionary-architectures/9781492097532/) | Research/book referenced in Slack; background methodology, not authority for CURIOX return types or customer behavior. No new technical clauses extracted from unread book content. |
+
+SRC-27/SRC-28 are separate supplied technical documents, not direct attachments to SRC-29. The local supplied Review-Rule SHA-256 was 877e47d690dedfae4c5fcb081280ce70ae001144e591321f1ccb1168c29d0117; Coding-Rules SHA-256 was 328800a417a3e4fea3124a15bcfb5d1c8527e003771ed2f0344b55ab3db54670. Line locators refer to those texts; live branch content must be rechecked if used as a current requirement.
+
+See [contract context](contract-context.md) and [authority](authority.md) for applicability. A roadmap, research paper, generated index or example never silently supersedes a supplied convention or accepted business spec.

@@ -1,40 +1,42 @@
-# Authority and evidence
+# Source authority and scope
 
 ## Source roles
 
 | Role | Accepted evidence | Use |
 |---|---|---|
-| Task authority | User-designated spec: uploaded file, sheet, issue, approved task text or linked source | Required behavior |
-| Engineering requirements | Applicable project instructions and supplied rule documents; bundled rules summarize them | Permitted implementation forms |
-| Current implementation | Actual repository/ref or source snapshot, interfaces/callers/tests | Behavior, reusable methods and paths |
-| Supporting context | Historical discussion/review comments or another repository's example sheet | Motivation, candidates and questions |
-| Skill policy | Score weights, procedure, evidence requirements and output templates | How to produce the assessment, not customer requirements |
+| Task authority | User-designated spec.md, task/conversation text, issue, document, PDF, spreadsheet, ZIP or linked source | Required business behavior |
+| Engineering requirements | Applicable project instructions and supplied technical conventions, with their explicit exceptions | Permitted implementation forms; canonical cards summarize the clauses |
+| Implementation evidence | Actual selected repository/ref or snapshot, interfaces, callers, schemas and tests | Existing paths, contracts, effects and reuse candidates |
+| Supporting context | Historical reviews, examples, research, roadmaps and process proposals | Motivation and investigation; adoption must be established before enforcement |
+| Skill procedure | Reading, coverage, evidence and report requirements | How to perform this task; never an invented customer requirement |
 
-Accept user-designated attachments as business authority. Do not require a GitHub Issue or Google Sheet because an old governance workflow did. Record revision/range/hash when available. Do not infer source contents from names or memory.
+## Specification source independence
 
-## Resolve, or expose, conflict
+Accept the source the user actually supplies. A standalone `spec.md` plus a source ZIP is sufficient when their contents resolve the task. No Specs repository, connector, other skill, ADR, BDD file, C4 model, registry, hook or official identifier is a prerequisite. Do not search for such artifacts merely to fill a template.
 
-1. Apply current explicit user scope/decisions and record their source.
-2. Check whether apparently different rules govern different contexts. A Factory may reject universally invalid construction while a Service maps a context-dependent result to an application error.
-3. Apply a documented specific exception only within its stated scope. A pure-build-dependent-query exception does not permit persistence during preparation.
-4. Filename, upload order, date, default branch or existing implementation alone does not establish supersession. “Already merged” is not enough.
-5. For an unresolved material conflict, give both requirements with locators, the affected decision and the smallest clarification needed. Planning returns BLOCKED before an implementation table. Review marks affected criteria UNKNOWN and still reports independent proven defects.
-6. Explain technical contradictions established by tracing code. For example, API after Promise.all does not establish API after transaction commit. Show the enclosing callback rather than copying an unsafe example.
+Use an adopted ADR, acceptance scenario, architecture boundary or traceability contract when the user supplies/designates it or the task's authoritative source makes it applicable. Apply the same semantic checks to ordinary prose: actors, conditions, result, errors, permissions, state and effects. Missing **optional** artifacts alone never cause FAIL, UNKNOWN, BLOCKED or additional work. Mark their artifact rows NOT_APPLICABLE and explain briefly; still evaluate the underlying requirements that do apply.
 
-Meet both strict rules and existing patterns: select a compliant responsibility from a proven pattern. If none exists, label a new design proposal and its exact proposed paths. Do not fabricate reuse or waive a rule.
+Read every relevant supplied source fully, preserving its locator and revision/hash when available. Distinguish accepted requirements, draft/discovery questions, examples and observed behavior. Do not infer authority from hosting service, filename, age, upload order, default branch, merge status or a repeated example. Do not invent source contents, official IDs, approvals or decisions. Local `RQ-01` / `S01` keys are analytical labels, not official UseCase/Scenario IDs.
 
-## Project and responsibility scope
+## Resolve applicable conflicts
 
-Read [Forbes project scope](project-scope.md) before choosing a concrete pattern. Bundled ECB-prefixed source IDs preserve rule provenance; they neither select another project nor make a technology-specific clause a Forbes requirement. Match each clause to the actual responsibility and project source. The supplied `Review - Rule.md` explicitly describes Forbes Table/Database and combined-source adapters; use those scoped clauses where applicable. Shared boundary, identity, security and integrity obligations remain enforceable.
+1. Apply the user's explicit current scope and decisions; record their exact source.
+2. Check responsibility and applicability before calling two clauses contradictory. Construction invariants and contextual Service errors can coexist; internal adapter contracts and Domain ports are different boundaries.
+3. Apply a documented exception only within its stated scope. A pure-build dependent query does not permit persistence in preparation. A new-method naming clause does not authorize a whole-file migration.
+4. Consult [decisions](decisions.md). Its 37 CFX entries are conditional source disagreements, not 37 automatic task blockers. Reconcile only with evidence; do not silently declare one attachment superior.
+5. Expose a genuinely material unresolved conflict with both locators, the affected design/behavior and the smallest question needed. Plan: BLOCKED. Review: UNKNOWN for that rule, while reporting independent proven violations.
+6. Follow complete callers and boundaries. A provider call after `Promise.all` can still precede transaction commit; an observed pattern can therefore be a counterexample.
 
-Code can establish a return type, path, dependency or effect; it cannot waive a contradictory applicable rule. Distinguish an explicit method contract from an arbitrary return, a lower infrastructure interface from a Domain port, and a legacy observation from a new-code template. Resolve different-role wording before declaring a conflict; expose genuinely incompatible material requirements without inventing precedence.
+## Project and change scope
+
+Use only Forbes implementation evidence and this bundle's [project scope](project-scope.md). Source IDs containing another project's name preserve provenance; they do not authorize architecture or code reuse across projects. A different implementation target returns SCOPE_MISMATCH. Investigate missing identity before asking a precise question.
+
+For changesets, distinguish introduced defects, existing behavior newly exposed or relied upon, unrelated legacy observations and origin undetermined. Gate on all proven applicable violations in the agreed scope; report unrelated debt separately. A snapshot/full-module audit includes existing in-scope behavior, subject to each clause's stated applicability. Do not widen a rename into unrelated migrations.
 
 ## Evidence quality
 
-Use paths and symbol/line ranges at pinned refs when possible. Cite an uploaded snapshot as filename + relative path + line/symbol, not a live branch. Cite sheet/tab/range for spreadsheet evidence. Rule provenance lives in the source catalog. Label schematic examples.
+Record exact path + symbol/lines + selected ref; for attachments use filename + internal path/section, and for spreadsheets tab/cell/range. Do not invent line numbers. Label schematic examples and proposed NEW paths. A source not needed by the task is not an access blocker; a necessary unread contract is UNKNOWN or a planning blocker. Never substitute public web guesses for private requirements.
 
-An inaccessible source is UNKNOWN. Do not replace private specs with broad web search. Official technical documentation can establish semantics; it cannot decide customer business behavior.
+Code establishes what exists; it does not waive an applicable engineering requirement. A pattern is reusable only for its verified compliant responsibility. When no suitable method exists, propose a minimal new method using the confirmed architecture instead of inventing existing reuse.
 
-## Scope discipline
-
-Separate introduced defects, existing behavior newly exposed/relied upon, unrelated legacy observations, and origin undetermined without a base diff. Unrelated legacy does not reduce a changeset score. A requested full-module/snapshot audit may score existing in-scope defects.
+See [contract context](contract-context.md) for the meeting-thread sources and their adoption limits.

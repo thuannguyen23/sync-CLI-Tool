@@ -2,6 +2,8 @@
 
 ## Distinguish blockers from engineering choices
 
+A standalone spec.md, task description or uploaded document is a valid input. Missing optional Specs Repository, ADR, BDD, C4, registry or official ID is not a blocker, failure or UNKNOWN by itself. Use applicable adopted contracts when provided or required by the actual task; never demand their creation to begin analysis. See authority.md and contract-context.md.
+
 A blocker is an unresolved fact that changes required behavior, correctness, compatibility, authorization, financial/data effects, required access, or whether any feasible design follows the applicable rules.
 
 | Candidate | Blocker when | Investigate first |

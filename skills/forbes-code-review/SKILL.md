@@ -1,56 +1,62 @@
 ---
 name: forbes-code-review
-description: Use when the user explicitly selects Forbes Private Bank backend code review for a PR, diff, ZIP snapshot, feature or layer, including strict 100-point scoring and MySQL Table, Firestore, provider API or Delegator contracts.
+description: Use when the user explicitly selects forbes-code-review to review Forbes Private Bank backend PRs, diffs, ZIP snapshots, features or layers; verify every applicable rule with evidence and report strict compliance without scoring across MySQL Table/Database, Firestore and provider Delegators.
 ---
 
 # Forbes Code Review
 
-Review Forbes backend read-only, feature cluster by feature cluster and layer by layer. Deliver exact file coverage, source-backed findings, useful correction examples and the fixed **Forbes 100-point assessment**. Answer in the user's language and preserve exact identifiers. This skill is self-contained.
+Review the agreed source scope read-only. Any proven applicable rule violation makes the result NON_COMPLIANT. Material missing evidence makes it INCONCLUSIVE; only complete supported compliance is eligible. Answer in the user's language and retain exact identifiers. Use only this selected project's self-contained bundle.
 
-## Establish scope first
+## Required startup
 
-Read [Forbes project scope](references/project-scope.md) and [Forbes profile](references/profile-forbes.md). Confirm the source is the intended Forbes repository/root/ref. A different project's source returns **SCOPE_MISMATCH**, with evidence and no numeric assessment; do not switch profiles or load another skill.
+1. Read [project scope](references/project-scope.md) and [profile](references/profile-forbes.md). Establish the target/root from evidence. An explicitly different project returns SCOPE_MISMATCH; do not switch skill or mix project patterns.
+2. Read [authority](references/authority.md), [source catalog](references/source-catalog.md), [scoped conflicts](references/decisions.md), [contract context](references/contract-context.md) and [coverage protocol](references/coverage-protocol.md).
+3. Run `scripts/rule_gate.py inventory` from the installed bundle and read **every canonical rule file below in full**, including each applicability, exception, evidence and source clause. Read the full [rule index](references/rule-index.md). Truncated output or title-only scanning is incomplete; read remaining chunks. Do not omit a rule because a layer seems absent.
+4. Initialize a task-local ledger with `scripts/rule_gate.py init --output /absolute/task/workspace/rule-ledger.json`; follow the coverage protocol. Record one status per canonical rule and every in-scope file. Use manual identical bookkeeping if execution is unavailable, disclosing it.
 
-Read [review procedure](references/review-procedure.md), [authority](references/authority.md), [scoring](references/scoring.md), and [output format](references/output-format.md). Use [rule index](references/rule-index.md), [source catalog](references/source-catalog.md) and [scoped decisions](references/decisions.md) to select and interpret applicable rules. Original source IDs are provenance, not another project's implementation instructions.
+## Execute
 
-## Review the actual behavior
+1. Record source/root/ref, agreed feature/layer scope and every in-scope file. A ZIP without a diff is a snapshot; never invent changed files or claim whole-project coverage from a sample.
+2. Read every supplied relevant specification and necessary actual source, callers, ports, schemas and tests. Separate task authority, applicable conventions and observed code.
+3. Read all canonical rule cards and build the complete ledger before judging. Review each actual layer and all relevant provider/subtype branches; trace transaction handles, commit and effects end to end.
+4. Assess every applicable clause against every mapped file. Record exact evidence for PASS/FAIL and scope-specific reasons for NA/UNKNOWN. Group one root cause into one finding while preserving every violated rule row.
+5. Run targeted existing checks when necessary/feasible. Record actual command/ref/output; no passing execution claim from reading test source. Do not mutate the application or call live providers as an inspection shortcut.
+6. Validate the ledger and report findings by layer, file coverage, requirements and checks. Any in-scope violation blocks eligibility; severity describes impact, not an exemption. Disclose unfinished scope even when defects are already proven.
 
-1. Record repository, base/head or snapshot identity, source root, agreed feature/layer scope and complete file inventory. A ZIP without a diff is a snapshot, not invented changed files.
-2. Read relevant supplied specifications and actual code, ports, implementations, callers, tests and material locked-schema reexports. Record precise missing evidence.
-3. Build file coverage grouped by feature and actual layer. Distinguish structural scan, full read, selected ranges, cross-layer trace and executed checks. A representative sample cannot stand in for a requested whole-project review.
-4. Perform every applicable pass below. Follow inherited implementations, wiring/factories and every reachable provider/subtype branch; record public versus internal contracts, mapping/validation/identity owners and actual transaction/effect boundaries. Use [infrastructure passes](references/infrastructure-boundaries.md).
-5. Give each finding its rule/source, exact path and symbol/lines, demonstrated condition, impact, severity, one primary criterion, smallest compliant correction and before/after example when useful. Separate introduced, exposed, unrelated legacy and origin-undetermined observations.
-6. Verify material claims with targeted existing checks where feasible and authorized. Record actual command/ref/outcome; NOT_RUN is distinct from missing or failing tests. Never infer passing execution from source inspection.
-7. Fill all 38 fixed criteria once with PASS/FAIL/NA/UNKNOWN and evidence. Run `python3 scripts/score_review.py <assessment.json>` from this directory; `--init` creates a complete UNKNOWN ledger. The local rubric is `forbes-review-v1`.
-8. Report verdict/scope → score or uncertainty → layer/file coverage → findings → specification/check coverage → concrete remaining questions. Do not modify application code during review.
+## Complete layer reading map
 
-## Distinct layer passes
+The order below organizes inspection; it does not waive any card. Evaluate applicability only after reading. Canonical bodies have one owner; source aliases are lookup keys, not extra requirements.
 
-| Pass | Inspect | Load |
-|---|---|---|
-| Controller / entrypoint | Route/job/webhook, auth, validation, response/errors, DI and lifecycle | [Controller](references/rules-controller.md) |
-| UseCase | Orchestration, preparation/execution, Outputs, exact phase comments and dependency ordering | [UseCase](references/rules-usecase.md) |
-| Service | Query/Create/Update/Delete/Upsert/Import and specialized contracts; domain delegation and narrow ports | [Service](references/rules-service.md) |
-| Domain / Factory / collection / VO | Identity, Props/runtime schemas, construction, behavior and collection invariants | [Domain](references/rules-domain.md), [ValueObject](references/rules-valueobject.md) |
-| Domain/API port | Expand aliases/generics; exact input/result/cardinality/absence/error; no inward infrastructure leakage | [Repository](references/rules-repository.md), [Architecture](references/rules-architecture.md) |
-| Repository / read-write Mapper | MySQL, Firestore and same-Domain DB/API responsibilities; actual mapper direction and validation | [Repository](references/rules-repository.md), [Infrastructure](references/infrastructure-boundaries.md) |
-| Table / Database / Firestore Collection | Query scope, joins, empty input, rows/intermediates, bound handle, commit/rollback/cleanup | [Infrastructure](references/infrastructure-boundaries.md) |
-| Delegator / strategy factory | Every selection branch, declared capability, result/identity/subtype and visible effects | [Delegator](references/rules-delegator.md), [Infrastructure](references/infrastructure-boundaries.md) |
-| API adapter / client / parameter / mapper | Provider contract, config, requests/responses/status, errors/timeouts, replay and compensation | [External API](references/rules-external-api.md) |
-| Supporting boundaries | DI, auth, ID/storage/mail, cron/CLI, request/error/response and locked schema packages | [Infrastructure](references/infrastructure-boundaries.md) |
-| Integrity | Money, actual transaction lifetime, concurrency and external partial success | [Financial](references/rules-financial.md), [Transaction](references/rules-transaction.md), [Webhook](references/rules-webhook.md) |
-| Security / coding / tests | Ownership, secrets, error disclosure, exact naming/imports, meaningful observed verification | [Security](references/rules-security.md), [Coding](references/rules-coding.md), [Testing](references/rules-testing.md), [Observability](references/rules-observability.md) |
+| Responsibility | Read completely |
+|---|---|
+| Architecture and dependency direction | [Architecture](references/rules-architecture.md) |
+| Controller, transport and entrypoint composition | [Controller](references/rules-controller.md) |
+| UseCase phases, exact comments and orchestration | [UseCase](references/rules-usecase.md) |
+| Conditional pure application coordination | [Application coordination](references/rules-application-coordination.md) |
+| Service responsibilities, queries, preparation and execution | [Service](references/rules-service.md) |
+| Entity, Factory, Props/Format, collection and Policy | [Domain](references/rules-domain.md) |
+| ValueObject and structured identity | [ValueObject](references/rules-valueobject.md) |
+| Domain ports, Repository and DB mapping | [Repository](references/rules-repository.md) |
+| Infrastructure strategy selection and provider branches | [Delegator](references/rules-delegator.md) |
+| API adapters, clients, request/response mapping and retries | [External API](references/rules-external-api.md) |
+| Financial correctness | [Financial](references/rules-financial.md) |
+| Transaction, concurrency and commit/effect boundaries | [Transaction](references/rules-transaction.md) |
+| Webhook authenticity, replay and state | [Webhook](references/rules-webhook.md) |
+| Authentication, authorization and exposure | [Security](references/rules-security.md) |
+| Exact coding, naming, comments, types and imports | [Coding](references/rules-coding.md) |
+| Tests and requirement verification | [Testing](references/rules-testing.md) |
+| Logs, jobs, alerts and alternate entrypoints | [Observability](references/rules-observability.md) |
 
-Load [critical checks](references/critical-checks.md) when applicable. Pure [application coordination](references/rules-application-coordination.md) is conditional on that responsibility actually existing; its rules never prohibit I/O in infrastructure Delegators merely because they delegate.
+Also read [infrastructure passes](references/infrastructure-boundaries.md) and [critical checks](references/critical-checks.md); these route checks to canonical rules, not extra independent rule sets. Forbes Delegators may perform infrastructure I/O. Apply the pure-helper rules only to an actual separate pure helper; do not impose ECB Prisma or invent a Coordinator family.
 
-## Scoring and conclusions
+## Mode references and examples
 
-Use **38 criteria, 11 groups, 100 points**, including the dedicated Delegator group. The Repository/Table/Database passes map to fixed DBR criteria; extra coverage does not add points. Deduct each failed criterion once; one root cause has one primary criterion, even if several rules or files demonstrate it.
+[Review procedure](references/review-procedure.md) and [report contract](references/output-format.md) are mandatory. Consult [review examples](references/review-examples.md) for worked decisions.
 
-NA requires proof and is disclosed separately from verified credit. Material UNKNOWN or incomplete agreed scope means no final numeric score: report the assessed-criteria interval and INCONCLUSIVE. A proven P0/P1 still gives FAIL. Final PASS requires 100/100, complete scope and all applicable checks verified without material unresolved conflict. A scoped source review is not production or full-PR approval.
+Use [pattern catalog](references/codebase-patterns.md) and the [Forbes walkthrough](references/forbes-boundary-example.md) only for bounded discovery; reopen actual task source. Historical symbols, outcomes and package versions are not proof of current behavior or approval.
 
-## Examples and portability
+## Completion condition
 
-Read [review examples](references/review-examples.md), the actual [Forbes boundary walkthrough](references/forbes-boundary-example.md), and [bounded source patterns](references/codebase-patterns.md). Reopen task source; one file can be a good contract example and an unsafe transaction example.
+Validate `rule-ledger.json` using `scripts/rule_gate.py validate`. Keep every rule accounted for, every necessary file/branch inspected, every exemption justified and every material conflict disclosed. Do not calculate points, percentages, weights or an acceptance threshold. COMPLIANT requires complete evidence; any proven applicable violation produces NON_COMPLIANT, and unresolved material evidence prevents eligibility.
 
-Use relative bundled resources only. `agents/openai.yaml` is optional OpenAI metadata and disables implicit invocation. The scorer uses Python 3 standard library; if unavailable, calculate the identical fixed ledger manually and disclose that it was not executed.
+The validator checks ledger completeness and consistency. It does not prove actual reading, source truth, code semantics or test execution. Never claim those from a green ledger alone. This skill works with standalone specs and offline snapshots; no Specs repository/ADR/BDD/C4/registry is inherently required.

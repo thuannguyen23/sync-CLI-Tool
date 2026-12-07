@@ -1,100 +1,42 @@
-# Review examples
+# Worked decision examples
 
-## 1. Exact UseCase structure
+These are schematic output fragments, not complete reports, verified project symbols or business requirements. A real report must include the full rule/file ledger required by coverage-protocol.md.
 
-Schematic TypeScript, not a claim that these helper names exist in an ECB feature. Resolve actual methods and types before recommending a patch.
+## A. A convention violation is sufficient
 
-Incorrect: a business branch and persistence are mixed into preparation.
+An in-scope command has the required phases but uses a three-line marker where ECBS-C4 requires the exact five-line JSDoc. The source and applicability are established.
 
-```typescript
-public update = async (params: ParametersFeature) => {
-  if (params.amount > 0) {
-    return this.repository.update(params);
-  }
-};
-```
+- ECBS-C4: FAIL, with exact location and required shape.
+- Result: NON_COMPLIANT, even if every other assessed rule passes.
+- Severity: P3 when the demonstrated impact is convention compliance only.
+- Do not compute a grade, discount the rule, or call the change eligible because it is 'minor'.
 
-Correct responsibility shape: query via services, guard/transform through the owning domain/service/coordinator, return outputs, persist through execute services. Only include phases actually used.
+## B. A necessary boundary is unread
 
-```typescript
-public update = async (params: ParametersFeature): Promise<OutputsFeature> => {
-  /**
-   *
-   * Query service
-   *
-   */
-  // [Query] Feature
-  const feature = await this.featureQueryService.findById(params.id);
+A Repository maps data correctly, but the material locked schema defining validation is unavailable. No violated invariant is yet demonstrated.
 
-  /**
-   *
-   * Update service
-   *
-   */
-  // [Update] Feature
-  const featureUpdated = this.featureUpdateService.update(feature, params);
+- Relevant schema/construction rule: UNKNOWN with exact missing export/ref.
+- Result: INCONCLUSIVE until the necessary source is inspected.
+- Other proven findings, if any, still make the result NON_COMPLIANT.
+- Reading a local reexport or copying an old profile is insufficient evidence of the dependency's current behavior.
 
-  return { feature: featureUpdated };
-};
+## C. Standalone specification
 
-public executeUpdate = async (outputs: OutputsFeature): Promise<OutputsFeature> => {
-  // [Update] Feature
-  await this.featureUpdateService.executeUpdate(outputs.feature);
-  return outputs;
-};
-```
+The user supplies spec.md and a project source ZIP. The feature's requirements and relevant code are available; no ADR, BDD or Specs repository is supplied or required.
 
-This example only shows the structural split. The correct action verb, parameter shape, method names, Outputs, and transaction/provider scheduling must come from the spec and actual module. The five-line blocks contain blank star lines and lowercase `service`; execute methods use operation comments. Do not copy this example's action name onto an update-specific UseCase.
+- Extract local RQ keys from actual headings/lines.
+- Review all applicable cards, with NA justified for absent responsibilities.
+- Missing optional artifacts create no UNKNOWN or failure.
+- Do not invent official IDs or demand a migration before reviewing.
 
-Actual style evidence: `DebitCardTransferTransactionTopUpCreateUseCase` in the codebase pattern catalog. Its comment structure is a bounded example; the catalog documents its separate transaction/provider issue.
+## D. Actual project architecture
 
-## 2. Absolute scoring with complete evidence
+A pure Coordinator receives already fetched Domains and performs another DB query. Once that responsibility is established, the no-I/O rule fails. Conversely, a legitimate concrete adapter may perform its documented infrastructure work; do not classify it as a Coordinator because it delegates.
 
-This is an arithmetic demonstration, not a real ECB review. Assume a complete explicitly scoped fixture where every other applicable criterion has been inspected and verified.
+## E. Source-defined legacy scope
 
-| Finding | Layer | Fixed criterion | Result | Deduction |
-|---|---|---|---|---:|
-| F01: controller directly performs domain persistence | Controller | CTR-01 | FAIL | 4 |
-| F02: preparation omits the required exact section comments | UseCase | UCA-03 | FAIL | 1 |
+An existing filtered findAllBy method is outside an explicit naming migration. The source's new-method ManyBy clause alone does not make that historical name a failure. Inspect actual filtering/cardinality/return shape under the applicable contract; a wrong result still fails. A newly introduced method must follow the new-method naming rule. Report uncertainty about newness only when it changes that assessment.
 
-Score = 100 − 4 − 1 = **95/100**. If F01 also has demonstrated material financial/security impact warranting P1, verdict is **FAIL** despite 95. If the proven effect is an architectural violation graded P2, verdict is **NEEDS_CHANGES**. No failed criterion permits PASS.
+## F. Validation is not semantic proof
 
-Five repeated sites under CTR-01 still deduct four points total. List all sites and explain their common root cause. Two unrelated defects in different criteria can lose separate points; the same root cause is not charged twice.
-
-## 3. Missing evidence is not a final score
-
-If CTR-01 (weight 4) is UNKNOWN and all other criteria are verified, assessed-criteria interval = **96–100/100**, final score = **INCONCLUSIVE**. That interval is not a whole-PR rating.
-
-If the agreed scope is incomplete even with all submitted criteria marked PASS, the final score remains unset. Resolve the missing files/spec/coverage first; never use NA simply to obtain 100.
-
-If a proven P1 exists in partial evidence, output:
-- Verdict: FAIL — proven blocking finding.
-- Score: INCONCLUSIVE — incomplete agreed scope.
-- Known deductions and assessed-criteria interval.
-- Exact sources needed to finish.
-
-## 4. Example layer-grouped finding
-
-| Field | Example |
-|---|---|
-| Location | `functions/src/controller/example/examplesController.ts` route callback — schematic path |
-| Rule | Controller boundary rule, with exact applicable source locator |
-| Condition | Handler calls `prisma.example.update` to implement the business operation |
-| Why it matters | Persistence/business work bypasses the UseCase → Service → port chain and its guards |
-| Correction | Keep request/response/DI/transaction ownership in Controller; call the action UseCase; let execute Service call the existing narrow repository port |
-| Pattern evidence | Actual controller wiring and CreateService/ISP examples in codebase-patterns.md, limited to those responsibilities |
-| Scoring | CTR-01, deduct its weight once |
-| Origin | Introduced only if the base/head diff proves it |
-
-For a real review replace every schematic location with observed paths/lines and name actual methods. Do not cite a new class as reusable existing code.
-
-## 5. Resolve an apparent error-boundary conflict before declaring one
-
-`repository-layer.mdc:34–36` requires database errors to be converted to domain-specific errors. `Review - Rule.md:516–519` permits a wrapper with meaningful error translation. These clauses are compatible; the latter does not forbid catches or rethrows universally.
-
-Inspect the adapter, inherited helpers and relevant caller boundary. Name the actual database condition, translated project error, owner and preserved cause. A useful translation is a real responsibility; a mechanical catch/rethrow does not establish one. Report a demonstrated missing required translation, or mark the precise unread/disputed contract UNKNOWN. Do not manufacture a source-authority conflict from compatible wording. For a genuinely incompatible pair of requirements, cite both and follow the authority procedure.
-
-
-## 6. ECB source example
-
-Read the [ECB boundary walkthrough](ecb-boundary-example.md): Prisma raw lookup, Mapper/Factory ownership, selected method write/absence contracts and the enclosing provider transaction lifetime. It keeps the two ECB source roots separate and demonstrates why a useful DI/comment example is not whole-flow approval. This bounded example alone has no final codebase score.
+A syntactically complete ledger claims PASS with invented source locators. The validator may accept its structure; the review is still invalid as evidence. Reopen real files, verify every claim and correct the ledger. Never describe rule_gate.py as an AST analyzer, architectural test, automated code review or proof of actual reading.

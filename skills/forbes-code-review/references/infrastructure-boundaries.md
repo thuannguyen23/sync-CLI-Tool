@@ -1,6 +1,6 @@
 # Infrastructure and supporting-layer passes
 
-Read [Forbes project scope](project-scope.md), [repository rules](rules-repository.md), and [API rules](rules-external-api.md). This reference makes existing boundary/contract/integrity checks explicit for the verified Forbes structure. It adds no scoring points, mandatory new classes, customer business requirements, or approval workflow.
+Read [Forbes project scope](project-scope.md), [repository rules](rules-repository.md), and [API rules](rules-external-api.md). This reference makes existing boundary/contract/integrity checks explicit for the verified Forbes structure. It adds no mandatory new classes, customer business requirements, or approval workflow.
 
 ## Contents
 
@@ -8,7 +8,7 @@ Read [Forbes project scope](project-scope.md), [repository rules](rules-reposito
 2. Table, Database and Firestore
 3. Delegator and adapter composition
 4. Return contracts and mapping directions
-5. Supporting boundaries and scoring
+5. Canonical rule routing
 
 ## 1. Inventory the complete call chain
 
@@ -47,7 +47,7 @@ Delegators in Forbes are infrastructure strategies, selected by issuer or Domain
 
 Inspect the public repository and **each reachable delegated implementation**, plus factory/default/unsupported branches. Confirm discriminator validity, subtype/currency/identity matching, provider coverage, absent/unavailable behavior, and caller-facing result contract. Identical interface signatures do not prove identical effects: Cherry transfer creation invokes a provider and attempts cancellation on DB failure; the corresponding Sakura path is DB-only and its rollback is not an inverse provider operation in this snapshot.
 
-An adapter-local `IDelegator` may accept Table/intermediate types without leaking them across a Domain port. Identify the dependency boundary before applying IRP-02. If those types reach Service/UseCase or a Domain port, inspect that actual leak.
+An adapter-local `IDelegator` may accept Table/intermediate types without leaking them across a Domain port. Identify the dependency boundary before applying the inward-dependency rule S1. If those types reach Service/UseCase or a Domain port, inspect that actual leak.
 
 `Review - Rule.md` lines 231–258 explicitly permits DB+API data composition for one Domain while retaining both boundaries. Use that scoped responsibility for Forbes hydration; do not declare any DB+API combination intrinsically invalid or silently expand it into cross-domain business workflow. Archive S2's DB-only constraint still matters in its scope. If both incompatible constraints actually govern the same affected module, expose the conflict. Provider mutation/retry/compensation must remain visible regardless of adapter naming.
 
@@ -82,23 +82,19 @@ For every selected method record `input → return`, cardinality, null/undefined
 
 Keep mappers free of DB/provider I/O and business workflows. Verify conversion/validation at the actual boundary; do not add fake Mapper/Validate comments to satisfy a checklist. An existing mapper with policy or direct construction is an observation to assess, not an exemption.
 
-## 5. Supporting responsibilities and fixed scoring
+## 5. Canonical rule routing
 
-Include these as distinct file/layer rows when affected. Reuse the 38-criterion rubric; do not create another score or duplicate a root-cause deduction.
+These passes are an inspection procedure; the normative clauses live once in the linked cards. Use the single query/return matrix in **ECBS-E2**, not a second local standard. The preceding tables expose observed contract dimensions and conversion directions; they do not override that card.
 
-| Responsibility | Inspect | Primary scoring homes, depending on demonstrated defect |
-|---|---|---|
-| Table / Firestore Collection | Query scope, mapping, cardinality, failure behavior | DBR-01, DBR-02, DBR-03 |
-| Database / SQL/Firestore binding | Connection ownership and transaction-bound use | CTR-03, DBR-04; atomicity INT-02 |
-| Delegator / adapter factory | Dispatch/reachability and each branch's capability/result contract | DEL-01, DEL-02; provider payload APR-02, effect ordering INT-03, retry APR-04 for distinct demonstrated causes |
-| Internal adapter interface | Correct adapter contract; verify whether it actually crosses a Domain boundary | DBR-02/APR-02; IRP-02 only for an actual inward framework leak |
-| Request/ParameterMapper and route types | Shape, validation, allowed fields, actual mounts | CTR-02, SEC-03 |
-| Authentication / DI factories / ID adapters | Proper composition, ownership, ID uniqueness and transaction participation | CTR-03, SEC-01, DOM-05, INT-02 as applicable |
-| Mail / storage / outbound notification | Mapping/privacy, enqueue versus delivery, retries and commit lifetime | SEC-02/SEC-03, APR-03/APR-04, INT-03 |
-| Cron / webhook / CLI | Actual trigger, input trust, data scope, orchestration and effects; no fabricated HTTP route | Corresponding UCA/SEC/INT/TST criteria; composition CTR-03 where applicable |
-| Shared schema package | Locked ref, exports, local extensions, runtime validation | DOM-01/DOM-05, TST-02 |
-| Tests / migrations / operational config | Relevant regression and schema/runtime contracts, observed checks | TST-01 plus the criterion of the demonstrated behavior |
+| Responsibility | Canonical rule owners |
+|---|---|
+| Ports, DB query scope, cardinality, mapping and errors | rules-repository.md: ECBS-A10, ECBS-E1/E2/E4/E5, ECB-R075/R076 |
+| Client/connection binding, commit, concurrency and cleanup | ECBS-E3; rules-controller.md ECBS-F4/F8; rules-transaction.md S8, ECBS-G2 |
+| Provider/factory branches, response/request conversion, retry | rules-external-api.md ECBS-Ep1/Ep2/Ep3, OB-05-api, ECB-R082, API-RETRY |
+| Request types, routes, DI and response | rules-controller.md ECBS-F1/F2/F6/F7; rules-security.md S4/S7 |
+| Mail/storage/notification, cron/webhook/CLI | rules-observability.md; rules-webhook.md S6; transaction/API/security rules according to actual effects |
+| Shared schemas and actual Domain identity | rules-domain.md ECBS-A1/A4/A5; rules-valueobject.md |
+| Tests, migrations and runtime configuration | rules-testing.md; repository ECB-R077; actual runtime/provider rules |
+| Delegator and issuer/subtype selection | rules-delegator.md; inspect each reachable branch and its public versus adapter-internal contract |
 
-Select **one primary criterion for each root cause**; these alternatives are not multiple mandatory deductions. Extra layer rows provide coverage without changing the 100-point weights. A structurally inventoried but unread affected layer remains PARTIAL/UNKNOWN, not NA or fully reviewed.
-
-Evidence sources: `Review - Rule.md` §§Repository/DB Repository/API Repository, lines 231–321,325–382; repository and API canonical rule cards; [Forbes](profile-forbes.md) snapshot source locators. Technical checks above are derived from those contracts and call chains, not new customer requirements.
+Record each lower-layer file and branch. A structural inventory without semantic reading stays PARTIAL/UNKNOWN, never NA or COMPLIANT. Group one root-cause finding while retaining every violated canonical rule. The actual project profile supplies observations, not authority to waive rules.

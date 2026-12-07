@@ -97,3 +97,7 @@ Cover every required layer/supporting file. Link actual interfaces, domain types
 |---|---|---|---|---|
 
 Include relevant happy paths, validation/auth failures, not-found/invariant behavior, transaction rollback/commit, concurrent/replayed calls and provider outcomes as specified. Distinguish a code-inspection claim from a test planned for later. Missing behavior decisions belong in blockers, not “test TBD.”
+
+## 8. Complete rule coverage
+
+Include a full rule ledger/appendix with one PASS/FAIL/NA/UNKNOWN row for every canonical ID, exact design/source evidence and specific exemption or unresolved reason. Follow coverage-protocol.md and validate with rule_gate.py. A layer summary alone is insufficient. READY requires every applicable design clause satisfied; no score or acceptance threshold applies. Do not call planned verification PASSED.
