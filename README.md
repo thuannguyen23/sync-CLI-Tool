@@ -196,3 +196,20 @@ Sources informing this design include [AGENTS.md](https://agents.md/),
 [cost increases without general success gains](https://arxiv.org/abs/2602.11988).
 Community discussions are useful hypotheses; local evaluation is required before
 claiming improved speed, cost or compliance.
+
+## Windows personal setup
+
+Run `powershell -NoProfile -File .\setup-windows.ps1 -WhatIf` to preview,
+then run without `-WhatIf` to apply. `-InstallTools` installs Codegraph,
+context-mode and RTK using npm/winget; Node >=24.15 must already be installed.
+No secrets.env is needed. Skill junctions are added to Codex and existing
+supported host directories, preserving personal entries. ECB/Forbes and bundled
+ctx-* skills are excluded (context-mode owns its generated skills).
+MCP registration currently targets Codex only: Context7, sequential-thinking,
+Codegraph and context-mode. Existing registrations are preserved; missing
+commands are skipped. No business/database MCPs are added or removed.
+Run `context-mode setup --agents codex --yes --no-input` for native hooks and
+verification, and `rtk init --codex -g` for RTK integration.
+Restart your terminal and agent after installation to refresh PATH and tools.
+
+Use -InstallAgentClis to also install GitHub Copilot CLI, OpenCode v2 and Antigravity CLI. Sign in to each CLI separately after installation.
