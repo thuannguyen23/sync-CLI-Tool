@@ -21,6 +21,8 @@ if ($InstallAgentClis -and $PSCmdlet.ShouldProcess('Windows agent CLIs', 'Instal
 }
 $codexDir = if ($env:CODEX_HOME) { $env:CODEX_HOME } else { Join-Path $env:USERPROFILE '.codex' }
 $targets = @($codexDir, (Join-Path $env:USERPROFILE '.codex'))
+$skillSources = @((Join-Path $PSScriptRoot 'skills'), (Join-Path $PSScriptRoot 'windows-skills'))
+$personalSkills = @($skillSources | Where-Object { Test-Path $_ } | ForEach-Object { Get-ChildItem -LiteralPath $_ -Directory })
 foreach ($relative in @('.gemini/config', '.gemini/antigravity-cli', '.gemini/antigravity-ide', '.gemini/antigravity', '.config/opencode')) {
     $candidate = Join-Path $env:USERPROFILE $relative
     if (Test-Path $candidate) { $targets += $candidate }
@@ -28,7 +30,7 @@ foreach ($relative in @('.gemini/config', '.gemini/antigravity-cli', '.gemini/an
 foreach ($target in ($targets | Select-Object -Unique)) {
     $skillsDir = Join-Path $target 'skills'
     if ($PSCmdlet.ShouldProcess($skillsDir, 'Create skill destination')) { New-Item -ItemType Directory -Force $skillsDir | Out-Null }
-    foreach ($skill in (Get-ChildItem (Join-Path $PSScriptRoot 'skills') -Directory)) {
+    foreach ($skill in $personalSkills) {
         if ($skill.Name -match '^(ecb-|forbes-|ctx-)') { continue }
         if (-not (Test-Path (Join-Path $skill.FullName 'SKILL.md'))) { continue }
         $dest = Join-Path $skillsDir $skill.Name

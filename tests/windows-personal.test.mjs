@@ -15,6 +15,9 @@ test('Windows personal skills preserve entries, exclude business skills and repe
   }
   assert.equal(readFileSync(join(skills,'brainstorming','personal.txt'),'utf8'),'keep');
   assert.ok(existsSync(join(skills,'systematic-debugging','SKILL.md')));
+  for(const name of ['csharp-machine-vision','wpf-machine-vision','opencvsharp-machine-vision','machine-vision-standard']) {
+   assert.ok(existsSync(join(skills,name,'SKILL.md')), `Missing Windows learning skill: ${name}`);
+  }
   for(const name of ['ecb-api-plan','ecb-code-review','forbes-api-plan','forbes-code-review']) assert.equal(existsSync(join(skills,name)),false);
  } finally { rmSync(home,{recursive:true,force:true}); }
 });

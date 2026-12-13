@@ -27,6 +27,7 @@ removing support does not unlink an old installation automatically.
 | `AGENTS.md` | Instructions specific to development of this repository |
 | `rules/AGENTS.md` | Global policy distributed to all supported hosts |
 | `skills/<name>/SKILL.md` | Canonical reusable procedures; upstream bodies stay unchanged |
+| `windows-skills/<name>/SKILL.md` | English machine vision learning skills, distributed only by `setup-windows.ps1` |
 | `scripts/agent-paths.mjs` | Shared policy/skill destination registry |
 | `scripts/config-utils.mjs` | Config parsing, private backups and profile paths |
 | `scripts/sync-*.mjs` | Host distribution and native integration |
@@ -43,6 +44,12 @@ Codegraph and current tests complement one another; empty graph results do not
 prove absence of callers or tests.
 
 ## Setup and synchronization
+
+For the personal Windows learning machine, run `./setup-windows.ps1 -SkipMcp`
+from PowerShell to link shared skills plus `windows-skills/` without registering
+MCP servers or installing tools. Existing skill destinations are preserved.
+The Windows-only set covers C#, WPF, OpenCvSharp and machine vision acceptance;
+the shared Node/Bash sync entrypoints do not distribute this directory.
 
 Requires **Node.js >=24.15.0**. Tests use built-in Node modules and do not need a
 package installation step. Bootstrap can install prerequisites and writes real
