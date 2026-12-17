@@ -66,6 +66,10 @@ Accept the user's designated `spec.md`, document, spreadsheet, issue or task tex
 
 Trace each change to the requested endpoint/behavior. Include validation, errors, required dependencies, .http cases and relevant tests needed for that behavior. Do not create every CRUD operation when the request explicitly limits endpoints. Avoid unrelated cleanup, new wrappers, or deleting retained behavior under a refactor.
 
+**Session clarification (user-confirmed coding conventions, 2026-12-17):**
+
+Before adding a shared authentication method/factory, error class/response mechanism, helper, configuration export or abstraction, inspect an actual peer in the target operation family and show why existing capabilities cannot satisfy the requested behavior. A local endpoint change is not authority to change unrelated callers' semantics. Do not invent `Read`, `ResponseProps`, Catalog or similar naming families without a distinct contract and verified project vocabulary; neither these words nor type operations such as Omit/Pick are blanket prohibitions. If established behavior conflicts with the designated contract, identify the exact mismatch and smallest scoped remedy; reusing existing behavior does not make a known contract violation compliant.
+
 **Evidence:** Requirement-to-change map, retained behavior and exact scope boundaries; account for validation, errors, request examples and tests.
 
 **Sources:** `ECB_PROJECT_RULEBOOK.md`, ECB-R003, lines 112–135; `ECB_PROJECT_RULEBOOK.md`, ECB-R004, lines 136–161; `api-implementation.mdc`, lines 24–78; `ecb-review-code-20260917T190532Z-1-001.zip`, `references/25-codebase-safety-additions.md.docx`, §S12.

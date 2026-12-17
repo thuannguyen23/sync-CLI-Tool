@@ -169,6 +169,10 @@ Use `property: T | undefined` when the contract requires the key to be present w
 
 Use the error ID for the actual cause, not a copied neighboring error or generic fallback. Client/request errors and infrastructure/system errors have different contracts; do not assume every error must be 400/500 without the endpoint's declared semantics. New numeric codes follow the existing domain sequence and stay unique; never renumber deployed IDs for formatting. Preserve safe error context without leaking payloads.
 
+**Session clarification (user-confirmed coding conventions, 2026-12-17):**
+
+Reuse the established error ID/class/factory and response translation when they express the actual cause. A new error class or global response/authentication mechanism needs evidence of necessity, not merely a desire to normalize one endpoint. Messages must reflect current configured values: when thresholds become configurable, replace stale hardcoded numbers through the existing message-parameter mechanism or accurate threshold-independent wording. Add a regression using non-default configuration; assert message and code, not just rejection.
+
 **Evidence:** Actual cause, stable unique code/sequence, client/system meaning and safe context under the endpoint contract.
 
 **Sources:** `ecb-review-code-20260917T190532Z-1-001.zip`, `references/15-financial-coding-oop-rules.md.docx`, §G3-9; `ECB_PROJECT_RULEBOOK.md`, ECB-R093, lines 2753–2780; `ECB_PROJECT_RULEBOOK.md`, ECB-R094, lines 2781–2811.
@@ -186,6 +190,10 @@ Use the error ID for the actual cause, not a copied neighboring error or generic
 **Requirement:**
 
 Keep related preparation, main processing and post-processing physically adjacent and separated by meaningful blank lines. Preprocessing holds guards, normalization, parameter construction and required value extraction; the main block holds the purpose-defining query/command/API request/Domain operation; postprocessing holds mapping, result validation and return. Comments explain business reasons, constraints and contracts, not placeholders or a restatement of each expression. Remove completed `Add Validation` placeholders; move genuinely outstanding work with unclear completion criteria to a traceable task. Do not mix unrelated logic under an old comment after a refactor.
+
+**Session clarification (user-confirmed coding conventions, 2026-12-17):**
+
+Match representative peers for spacing between Props fields/groups, class members and functional blocks. Remove trailing whitespace and redundant consecutive blank lines in touched code; do not reformat unrelated files. A passing linter alone does not prove these peer conventions were checked.
 
 **Evidence:** Preparation/main/postprocessing boundaries and comments explaining actual reasons, constraints or contracts without placeholders.
 
@@ -316,6 +324,10 @@ Apply the stated alphabetic enum-key ordering where the domain convention requir
 **Requirement:**
 
 A constant name includes domain meaning and units, e.g. amount/seconds/currency, where needed. Reuse existing constants/status/role/currency/route limits; do not hardcode a domain threshold or magic string in another layer. Do not promote a feature-specific BTC threshold or one review's min/max values to a global rule. Verify constant path/export rather than copying conflicting path examples.
+
+**Session clarification (user-confirmed coding conventions, 2026-12-17):**
+
+Distinguish reusable business configuration from a technical constraint local to a validator or storage adapter. Do not export a single-use implementation detail from business config merely to avoid an explained local literal. Conversely, do not inline a reused business threshold or duplicate an existing constant. Place the value at its actual responsibility and document units/storage meaning where needed; frequency of use alone does not decide the boundary.
 
 **Evidence:** Verified constant exports and semantic units; actual spec for thresholds rather than a feature-specific historical example.
 

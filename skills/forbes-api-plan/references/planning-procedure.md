@@ -65,3 +65,7 @@ During self-review, if a table row reveals an unresolved material fact, return B
 ## Complete rule ledger
 
 Attach the full rule ledger/appendix to the ready plan and run rule_gate.py validate before claiming READY. PASS describes a supported design, not executed implementation. Record planned checks as PLANNED, with their expected result and responsibility. If a relevant rule or requirement remains unresolved, return BLOCKED; do not omit its row. No points or weighted rubric apply.
+
+## Integration-aware scope
+
+Record the target branch/base and the exact contracts/dependency revisions inspected. When work is stacked on another branch, account for the base's current data shapes and existing generic capabilities before proposing new files or methods. Plan regression checks for automatically merged callers, mocks and list/detail parity where applicable. Planned checks are not executed evidence and do not authorize merge, rebase, commit or push.

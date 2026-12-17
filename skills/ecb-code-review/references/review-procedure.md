@@ -41,3 +41,7 @@ Run appropriate existing targeted checks when necessary and feasible. Record act
 Fill every canonical rule row, requirement row, file row and necessary check. Validate the ledger using rule_gate.py; repair invalid structure and disclose all semantic/evidence limitations. Report NON_COMPLIANT for any proven violation even if other work remains; otherwise INCONCLUSIVE for material unknowns/incomplete scope; COMPLIANT only after complete evidence. No numeric grade or percentage is used.
 
 Follow output-format.md. Keep the full ledger available; a layer summary alone is incomplete. Missing optional Specs/ADR/BDD/C4 artifacts do not prevent a scoped conclusion. Production/merge approval is outside the review result.
+
+## Merge and working-tree scope
+
+Record the verified base/head and included index/working-tree changes. During a merge, inspect both the manually resolved conflicts and automatically merged code, including changed callers, dependency revisions, mocks and endpoint examples. No remaining conflict markers proves only syntactic resolution. Compare against the intended base, preserve unrelated edits, and recheck contracts such as list/detail projections after integration. This procedure does not authorize merge, rebase, commit or push.

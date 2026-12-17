@@ -93,3 +93,7 @@ The 2,321 Forbes TypeScript-file structural inventory and selected semantic read
 SRC-27/SRC-28 are separate supplied technical documents, not direct attachments to SRC-29. The local supplied Review-Rule SHA-256 was 877e47d690dedfae4c5fcb081280ce70ae001144e591321f1ccb1168c29d0117; Coding-Rules SHA-256 was 328800a417a3e4fea3124a15bcfb5d1c8527e003771ed2f0344b55ab3db54670. Line locators refer to those texts; live branch content must be rechecked if used as a current requirement.
 
 See [contract context](contract-context.md) and [authority](authority.md) for applicability. A roadmap, research paper, generated index or example never silently supersedes a supplied convention or accepted business spec.
+
+## User-confirmed coding clarifications (2026-12-17)
+
+Source: the user's FPB implementation/review session and explicit request to add the reusable coding rules to both Forbes and ECB plan/review skills. These additions extend existing cards; they are not claims extracted from the historical rulebook or provider specifications. Apply the target project's actual storage architecture and the stated operation scope. No Sakura business values, Product IDs, release phases or endpoint-specific response structures are promoted to global rules. Relevant cards: ECB-R003, ECBS-A10, ECBS-E1, ECBS-E5, ECBS-G3-9, ECBS-G3-10, ECB-R017 and S13. Session examples are illustrative; verify symbols and peer paths in the current checkout.

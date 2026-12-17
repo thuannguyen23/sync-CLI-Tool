@@ -69,6 +69,10 @@ When applicable, cover monetary rounding/zero/negative/precision cases with inde
 
 The supplied controller integration recipe mocks authentication and Joi as pass-through and has a dummy unauthorized router; these do not prove the real endpoint's authorization or validation. A mocked transaction callback does not demonstrate DB rollback. The index's coverage labels cannot upgrade these tests. Use actual package scripts; copied npm/watch commands are not proof of the project's runnable verification gate.
 
+**Session clarification (user-confirmed coding conventions, 2026-12-17):**
+
+When authenticated local API/DB verification is explicitly authorized and material to the change, compare actual response fields, identities, nullability, masking and list/detail consistency with SQL or the actual backing store. Seed only established schema/fixture formats, inspect already-applied migrations before running DDL, track disposable records and restore test configuration; disclose retained audit records. Separate mocked/fixture authentication, actual identity-provider verification, real local persistence and live provider effects in the report. Read-only review does not authorize login, seeding, migration or provider calls; plan mode lists these as conditional future checks, not executed results. Do not turn every small formatting change into a mandatory live integration exercise.
+
 **Evidence:** Risk-to-check mapping, actual command/ref/output when run, isolation, and limits of mocks versus real route/rollback behavior.
 
 **Sources:** `ecb-review-code-20260917T190532Z-1-001.zip`, `references/25-codebase-safety-additions.md.docx`, §S13; `controller-integration-test-pattern.mdc`, auth/validate mocks, unauthorized test, lines 342–378; `ECB_PROJECT_RULEBOOK.md`, ECB-R112, lines 3291–3314; `ECB_PROJECT_RULEBOOK.md`, ECB-R113, lines 3315–3344; `ECB_PROJECT_RULEBOOK.md`, ECB-R114, lines 3345–3372; `ECB_PROJECT_RULEBOOK.md`, ECB-R115, lines 3373–3397; `ECB_PROJECT_RULEBOOK.md`, ECB-R116, lines 3398–3423.

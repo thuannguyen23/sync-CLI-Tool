@@ -63,6 +63,10 @@ export default IAccountRepository;
 
 **Schematic before:** one Domain interface leaking SQL driver fields and a connection handle. **After:** the domain capability contract above. Add Create/Delete groups only when those capabilities exist; this is not authority to invent unused endpoints.
 
+**Session clarification (user-confirmed coding conventions, 2026-12-17):**
+
+Before declaring a new capability signature, inspect existing generic interfaces such as IFindRawAll/IFindRawById and reuse them when exported and semantically compatible. These names are discovery examples, not instructions to invent missing exports or change established absence/return contracts.
+
 **Evidence:** Actual base/capabilities, narrow consumer interfaces, framework-independent signatures and exact Methods/Service/Repository JSDoc.
 
 **Sources:** `ecb-review-code-20260917T190532Z-1-001.zip`, `references/10-domain-valueobject-rules.md.docx`, §A10; `ECB_PROJECT_RULEBOOK.md`, ECB-R067, lines 1957–1984; `ECB_PROJECT_RULEBOOK.md`, ECB-R073, lines 2148–2178.
@@ -84,6 +88,10 @@ Use the [Forbes project scope](project-scope.md). Preserve verified `{DomainName
 Mapper has no DB/provider I/O, workflow, error-selection business policy or persistence. Its output follows the conversion direction: DB row → Props/raw/intermediate and Domain → persistence parameters are different operations. See [infrastructure passes](infrastructure-boundaries.md). Naming describes the role and technology, not a mandate that every concrete class ends in Repository.
 
 The archive's Mapper import-placement prose disagrees with its displayed Prisma → Type → Mapper → IRepository → DomainObject list. Keep deterministic actual grouping and resolve the affected convention rather than calling both orders mandatory.
+
+**Session clarification (user-confirmed coding conventions, 2026-12-17):**
+
+Do not put record-existence guards, authorization, context-dependent error selection or repeated full-object validation into a structural Mapper. Retain necessary boundary conversion/type checks; establish missing-record behavior in the existing Repository/QueryService owner and construction invariants in the appropriate Factory. Multiple validation passes need distinct responsibilities, not identical checks copied into every layer. Keep Table methods focused on SQL access; place contextual existence/eligibility decisions in the established Repository/Service owner. Reuse a compatible selectAll instead of adding an Admin-only twin with no distinct SQL contract. Do not add catch-and-rethrow/log-and-rethrow blocks without a meaningful translation, recovery or resource boundary; use the existing error mechanism and preserve the cause.
 
 **Evidence:** Actual runtime storage family, class/path/case, mapper conversion direction and absence of mapper I/O or workflow.
 
@@ -117,6 +125,12 @@ return raw;
 Inspect the actual Table/Repository mapping call and put `// Mapper` where conversion occurs; put `// Validate` where the applicable Factory validation occurs. Do not double-map a Table result that is already raw/flattened/intermediate. This schematic validation signature is not a claim that every Forbes Factory accepts two arguments: verify identity and Props ownership in the actual Factory. Raw queries do not construct an Entity merely to serialize it. Outbound DB mappers return persistence parameters; provider ResponseMapper has its separate incremental Props-only rule `OB-05-api`. Legacy direct-Domain mapping is an observation to assess, not a blanket new-code exemption. Never add fake comment blocks where operations do not occur.
 
 When both `findRaw...` and `find...` exist for the same criteria, define `findRaw...` first as the primitive operation. Have `find...` reuse that method and convert its result through the Factory into the DomainObject or first-class collection. Do not implement the infrastructure query twice. Preserve the same criteria, identity, absence/error behavior, validation and bound transaction client; do not add a second fetch merely to construct the Domain. This rule does not require inventing an unused raw counterpart for every query.
+
+**Session clarification (user-confirmed coding conventions, 2026-12-17):**
+
+When list and detail return the same item contract, reuse the verified per-item mapping/construction path so detail cannot silently retain an older parent-only shape. A private createRawData method is one established pattern to inspect, not a mandatory new wrapper. Preserve nullable nested values, validation, masking, ownership and identity; compare list items with matching details. Batch related-record lookup when supported instead of introducing a fetch per row. Do not hydrate a full Entity solely to validate a smaller read projection; preserve necessary VO invariants where the contract actually uses VOs.
+
+For Repository `*MySQL.ts` collection-to-result mapping under this session's coding convention, prefer reduce over introducing map. Keep this preference scoped to repository result construction; it does not ban map in Tables, helpers, provider adapters or unrelated existing code. Do not replace native Prisma filtering/batch queries with in-memory reductions, and do not perform broad mechanical rewrites outside the authorized diff.
 
 **Evidence:** Mapper/Validate locations, declared raw identity/Props and same-criteria find-to-findRaw delegation with one infrastructure query implementation.
 
