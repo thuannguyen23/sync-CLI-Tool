@@ -16,6 +16,7 @@ Existing code is supporting evidence; apply the task's authoritative rules and r
 7. [External API boundary](#external-api-boundary)
 8. [Legacy caveats and rule conflicts](#legacy-caveats-and-rule-conflicts)
 9. [Applying this evidence](#applying-this-evidence)
+10. [Provider integration architecture examples](#provider-integration-architecture-examples)
 
 ## Source snapshot
 
@@ -23,7 +24,7 @@ Existing code is supporting evidence; apply the task's authoritative rules and r
 - Observed default branch: `develop`; source commit: [`e8128d86aa531b4d1001a8e49b37deec9485553b`](https://github.com/Gnagano/europe_chartered_bank_backend/commit/e8128d86aa531b4d1001a8e49b37deec9485553b).
 - Commit date: 2026-11-15; message: `Merge branch 'hotfix/v0.24.9'`.
 - Complete recursive tree: `0701baef458c23680651586b87324a425a7a8f3f`; 5,016 entries; not truncated.
-- Every source link below is pinned to this commit, including the displayed line numbers.
+- Source links in the historical sections are pinned to this commit, including the displayed line numbers. The additional provider architecture examples identify their own revisions.
 - **This source snapshot is not a future task ref or review base.** Resolve the actual task branch, PR, commit, or uploaded scope each time.
 - The tree includes `functions/CLAUDE.md`; it has no root `AGENTS.md`. An uploaded archive containing additional instruction files is a separate source.
 - Source reading does not establish passing tests, CI, runtime behavior, or whole-file correctness. No source example here is a complete compliance endorsement.
@@ -182,3 +183,26 @@ Their presence in the repository does not override explicit user instructions or
 5. Trace the full transaction callback across caller/callee boundaries; check type leakage and transaction lifetime separately.
 6. If access is unavailable, report the saved evidence as this pinned historical snapshot; do not claim fresh verification.
 7. Report only demonstrated defects or applicable rule violations; do not promote any example here into an automatic exception.
+
+## Provider integration architecture examples
+
+This additional source is separate from the historical snapshot above. It is a bounded design example, not a new mandatory ECB pattern.
+
+- Observed on **2026-12-17**: `Gnagano/europe_chartered_bank_backend`, PR **#1244**, branch `review/ecb-1608-client-routing`, commit `48c4ffec3db4637f68ab1225ed630e449dbe6d4a`. The observed PR was draft; this reference does not establish merge or release approval.
+- Client directory: `functions/src/api/investmentProvider/aift/client/` at that commit. Inspect `IAIFTAPIClient.ts`, `AIFTAPIClient.ts`, `AIFTAPIClientGeneral.ts`, `AIFTAPIClientPochi.ts` and `AIFTAPIClientRouter.ts` together with the consuming API repositories and entrypoint wiring.
+
+```text
+API repository -> IAIFTAPIClient -> AIFTAPIClientRouter
+                                  -> General / primary connection
+                                  -> Pochi / separate connection
+```
+
+`General` and `Pochi` inherit shared transport from `AIFTAPIClient` and implement the adapter-local interface. The router also implements that interface: report and annualized requests for A002 select Pochi; other funds select General; product metadata stays on General. The repositories retain Domain conversion and construction. This demonstrates an infrastructure variation behind a stable caller contract, not a requirement for every integration to have five client types.
+
+The older Hyper alternative at local `develop` commit `c2a33faf47838e5b715034a6ecb64f6dc84ce84b` is `functions/src/repository/debitCard/DebitCard/HyperCardAPIRepository.ts#constructor`: it selects real/mock clients using `USE_HYPER_MOCK`. That is construction-time environment selection, not a same-interface client router choosing a source per request. Do not claim they are identical patterns.
+
+**Bounded reuse:** consider such routing when multiple connections genuinely implement the same capability and repeating source selection would otherwise spread through adapters. Compare the extra interface/inheritance/router cost with the existing client or composition seam. Keep endpoint/account/credential details inside infrastructure; independently verify whether data adjustments preserve or change business meaning.
+
+**Not endorsed by this example:** the Pochi snapshot filters both `created_at` and `sold_at`, so positions opened before the cutoff but closed afterward are excluded. Verify that behavior against the actual settlement requirement before reuse. Likewise, the trading-day offset is task-specific and does not authorize moving financial policy into transport code. Source inspection does not prove live configuration, history reconciliation, test success or whole-PR compliance.
+
+For planning and review decisions, use [provider integration architecture choices](infrastructure-boundaries.md#provider-integration-architecture-choices). Reopen the actual task revision and preserve the canonical mapping, dependency, naming and error rules.

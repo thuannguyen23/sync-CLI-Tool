@@ -9,6 +9,7 @@ Use [project scope](project-scope.md) and [Forbes profile](profile-forbes.md). T
 3. Delegator branches
 4. Provider mapping and effect lifetime
 5. Exact conventions versus observed code
+6. [Provider integration architecture examples](#provider-integration-architecture-examples)
 
 ## 1. HTTP and application chain
 
@@ -62,3 +63,20 @@ These `TransferECB...` classes belong to Forbes; the destination bank name does 
 Preserve the supplied exact UseCase five-line phase blocks, operation comments, constructor alignment and IRepository `Methods`/`Service`/`Repository` blocks from the local rule cards. Older Forbes files may demonstrate reusable contracts but incomplete formatting. Do not present every observed comment as compliant or weaken a required convention because a sibling omits it.
 
 When a pattern violates a rule, cite the bounded compliant responsibility being reused and the specific correction needed. Reuse only when inputs, caller-visible outputs, provider/subtype coverage, absence/errors and effects match the target requirement.
+
+## Provider integration architecture examples
+
+This additional evidence comes from the local Git checkout `forbes_private_bank_functions`, local `develop` commit `102bfd6a765e1a293668991c276c0b34eeade490`, inspected **2026-12-17**. It is separate from the archive profile above; it does not refresh the archive or prove current remote state. Paths below belong to this pinned Forbes revision.
+
+| Existing locator | Responsibility demonstrated | Limit |
+|---|---|---|
+| `functions/src/api/cryptoCurrency/CoinPayments/CoinPaymentsWalletAPI.ts` | Abstract base implements `ICryptoCurrencyWalletAPI`, initializes the shared provider SDK client and declares `issueNewAddress` | Its interface is a Domain capability, not an adapter-local client interface |
+| `functions/src/api/cryptoCurrency/CoinPayments/CoinPaymentsBitcoinWalletAPI.ts`; sibling `CoinPaymentsLitecoinTestnetWalletAPI.ts` | Concrete implementations inherit shared client setup and specialize currency-specific requests | Inheritance is an observed option, not a universal requirement for provider clients |
+| `functions/src/repositoryv2/cryptoCurrency/cryptoCurrencyWallet/cryptoCurrencyWalletRepositoryGroup/CryptoCurrencyWalletRepositoryGroup/CryptoCurrencyWalletFirestoreGroupFactory.ts#create` | Factory selects real/mock provider and currency implementation, then injects it into a repository group | Selection constructs a group; it is not a same-interface client router forwarding each request |
+| `functions/src/repositoryv2/debitCard/debitCard/delegate/DebitCardV2MySQLDelegatorFactory.ts#createByIssuer` | Issuer selects the Cherry/Sakura infrastructure implementation | Inspect each delegated implementation and its actual I/O; selection does not guarantee identical effects |
+
+These examples support polymorphism, inheritance and composition inside the project's verified boundaries. They do not establish a universal client-router convention, approve legacy credential/error handling, or make a different project's client structure a Forbes rule. Prefer the existing Delegator/factory vocabulary where the target responsibility matches; introduce another seam only when the actual requirement warrants it.
+
+For a provider-source change, first determine whether caller-visible behavior remains unchanged. Endpoint, account, credentials and payload translation can often stay in the client/adapter. New customer eligibility, settlement or financial policy still belongs with the responsible business layer. Distinguish provider representation corrections from policy using the authoritative requirement, not the class name.
+
+Use [provider integration architecture choices](infrastructure-boundaries.md#provider-integration-architecture-choices) to compare alternatives and plan branch verification. These are bounded observations, not passing tests or whole-file compliance endorsements; reopen the actual source and callers for each task.

@@ -44,6 +44,27 @@ Identify provider GETs separately from financial mutations, mail enqueue/deliver
 
 A pure Coordinator cannot perform this I/O. Internal adapter interfaces are not Domain ports merely because their names start with I; inspect actual inward consumers before claiming framework leakage.
 
+### Provider integration architecture choices
+
+Use this decision aid with the existing architecture, API and repository rules; it adds no mandatory class family or rule exception. Inspect the closest actual implementations first, then explain any necessary divergence. Lack of an identical sibling is not by itself a defect, and an existing example is not automatic approval.
+
+| Change established by the requirement | Candidate scope to investigate |
+|---|---|
+| Host, credentials, provider account, endpoint or representation changes while the caller-facing meaning stays the same | Existing client/adapter or composition seam; preserve application and Domain contracts where they still satisfy the requirement |
+| Multiple implementations must satisfy one contract, with selection by request or configuration | Consider an adapter-local interface with composition, factory, strategy or router; compare with a simpler existing seam before adding wrappers |
+| Eligibility, customer entitlement, profit formula, settlement-period policy or workflow changes | Inspect the responsible Domain, Service and UseCase; do not conceal changed business policy in client normalization |
+| One connection and no meaningful implementation variation | The existing concrete client may be sufficient; abstraction is not a goal by itself |
+
+Separate provider representation correction from business policy using the authoritative requirement. A date predicate or financial adjustment is not inherently transport normalization merely because it sits in a client. Conversely, a connection-only change does not require adding new Domain methods or Service orchestration. Preserving those layers is a scoped outcome, not a blanket ban on changing them.
+
+An adapter-local client interface is not a Domain port. A router implementing that interface can delegate to several clients without exposing provider envelopes inward, provided the repository still performs the required mapping, identity validation and Factory construction at the established boundary. Clean Architecture does not prescribe inheritance or a router filename.
+
+For a plan, show the existing call chain, the selected seam, which contracts remain unchanged, and why each proposed layer change is necessary. Classify a new structure as NEW rather than claiming an unverified precedent. For a review, trace concrete wiring and every reachable selection branch; assess actual behavior and dependencies rather than the novelty of the structure.
+
+Verify source/account/credential selection, metadata versus report routing, unaffected variants, missing configuration and error semantics. Confirm that selection cannot silently use an unintended environment or credentials. Where cutoff/history or numeric adjustments apply, test their authoritative semantics independently of routing, including boundary-crossing records. A passing routing test does not establish correct settlement or payout behavior.
+
+See [project examples and their source limits](codebase-patterns.md#provider-integration-architecture-examples). Reopen the task revision; none of these examples certifies the entire implementation or authorizes cross-project copying.
+
 ## 4. Verify return contracts and mapping directions
 
 | Operation | Contract to verify | Invalid shortcut |
